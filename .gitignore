@@ -1,0 +1,27 @@
+# 知识库数据
+/ServicePilot_Knowledge_Base_v1/
+
+# Pre前置内容
+/Prework/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / React
+node_modules/
+dist/
+.vite/
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
