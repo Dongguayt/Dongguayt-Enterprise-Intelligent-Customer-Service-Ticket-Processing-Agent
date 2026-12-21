@@ -1,7 +1,7 @@
 # 知识库数据
 /ServicePilot_Knowledge_Base_v1/
 
-# Pre前置内容
+# Prework 前置内容
 /Prework/
 
 # Python
@@ -10,6 +10,9 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
 
 # Node / React
 node_modules/
@@ -25,3 +28,11 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+Thumbs.db
+
+# 日志
+*.log
+
+# 临时文件
+*.tmp
+*.bak
