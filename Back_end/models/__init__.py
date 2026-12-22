@@ -3,7 +3,9 @@ from models.user import User
 from models.department import Department
 from models.workspace_member import WorkspaceMember
 from models.subscription import Subscription
-
+from models.ticket import Ticket
+from models.ticket_message import TicketMessage
+from models.ticket_event import TicketEvent
 
 __all__ = [
     "Workspace",
@@ -11,4 +13,7 @@ __all__ = [
     "Department",
     "WorkspaceMember",
     "Subscription",
+    "Ticket",
+    "TicketMessage",
+    "TicketEvent",
 ]

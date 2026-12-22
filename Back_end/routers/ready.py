@@ -7,7 +7,8 @@ from config.db_config import async_engine
 router = APIRouter(prefix="/api/ready", tags=["ready"])
 
 
-@router.get("/")
+
+@router.get("/",summary="Milvus MySQL依赖检查")
 async def ready(request: Request):
 
     mysql_status = "connected"
