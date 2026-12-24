@@ -183,3 +183,197 @@ class RetrievalService:
         await self.client.close()
         self.embedding_service.close()
         self.rerank_service.close()
+
+    async def dense_search(
+        self,
+        query: str,
+        workspace_id: int,
+        visibility: str = "CUSTOMER",
+        top_k: int = 5,
+    ) -> list[dict[str, Any]]:
+        """仅执行 Dense Vector Search，不进行融合和重排序"""
+
+        if not query or not query.strip():
+            raise ValueError("Query 不能为空")
+
+        if visibility not in {"CUSTOMER", "INTERNAL"}:
+            raise ValueError("不支持的 visibility")
+
+        if workspace_id < 0:
+            raise ValueError("workspace_id 不能小于 0")
+
+        if top_k <= 0:
+            raise ValueError("top_k 必须大于 0")
+
+        # 1. 切换 Database
+        await self.client.use_database(
+            db_name=DATABASE_NAME
+        )
+
+        # 2. 加载 Collection
+        await self.client.load_collection(
+            collection_name=COLLECTION_NAME
+        )
+
+        # 3. 构建权限过滤条件
+        if visibility == "CUSTOMER":
+            visibility_filter = 'visibility == "CUSTOMER"'
+        else:
+            visibility_filter = (
+                'visibility in ["CUSTOMER", "INTERNAL"]'
+            )
+
+        filter_expr = (
+            f"workspace_id == {workspace_id} "
+            f"and {visibility_filter}"
+        )
+
+        # 4. 生成 Query Embedding
+        query_vectors = self.embedding_service.embed_texts(
+            texts=[query]
+        )
+
+        query_vector = query_vectors[0]
+
+        # 5. 执行 Dense Search
+        search_results = await self.client.search(
+            collection_name=COLLECTION_NAME,
+            data=[query_vector],
+            anns_field="dense_vector",
+            search_params={
+                "metric_type": "COSINE",
+                "params": {},
+            },
+            limit=top_k,
+            filter=filter_expr,
+            output_fields=[
+                "chunk_id",
+                "doc_id",
+                "title",
+                "content",
+                "visibility",
+                "workspace_id",
+                "version",
+                "module",
+                "doc_type",
+                "source",
+                "chunk_index",
+            ],
+        )
+
+        # 6. 整理检索结果
+        results = []
+
+        for item in search_results[0]:
+            entity = item["entity"]
+
+            results.append({
+                "chunk_id": entity["chunk_id"],
+                "doc_id": entity["doc_id"],
+                "title": entity["title"],
+                "content": entity["content"],
+                "visibility": entity["visibility"],
+                "workspace_id": entity["workspace_id"],
+                "version": entity["version"],
+                "module": entity["module"],
+                "doc_type": entity["doc_type"],
+                "source": entity["source"],
+                "chunk_index": entity["chunk_index"],
+                "score": item["distance"],
+            })
+
+        return results
+
+
+    async def sparse_search(
+        self,
+        query: str,
+        workspace_id: int,
+        visibility: str = "CUSTOMER",
+        top_k: int = 5,
+    ) -> list[dict[str, Any]]:
+        """仅执行 BM25 Sparse Search，不进行融合和重排序"""
+
+        if not query or not query.strip():
+            raise ValueError("Query 不能为空")
+
+        if visibility not in {"CUSTOMER", "INTERNAL"}:
+            raise ValueError("不支持的 visibility")
+
+        if workspace_id < 0:
+            raise ValueError("workspace_id 不能小于 0")
+
+        if top_k <= 0:
+            raise ValueError("top_k 必须大于 0")
+
+        # 1. 切换 Database
+        await self.client.use_database(
+            db_name=DATABASE_NAME
+        )
+
+        # 2. 加载 Collection
+        await self.client.load_collection(
+            collection_name=COLLECTION_NAME
+        )
+
+        # 3. 构建权限过滤条件
+        if visibility == "CUSTOMER":
+            visibility_filter = 'visibility == "CUSTOMER"'
+        else:
+            visibility_filter = (
+                'visibility in ["CUSTOMER", "INTERNAL"]'
+            )
+
+        filter_expr = (
+            f"workspace_id == {workspace_id} "
+            f"and {visibility_filter}"
+        )
+
+        # 4. 执行 BM25 Sparse Search
+        search_results = await self.client.search(
+            collection_name=COLLECTION_NAME,
+            data=[query],
+            anns_field="sparse_vector",
+            search_params={
+                "metric_type": "BM25",
+                "params": {},
+            },
+            limit=top_k,
+            filter=filter_expr,
+            output_fields=[
+                "chunk_id",
+                "doc_id",
+                "title",
+                "content",
+                "visibility",
+                "workspace_id",
+                "version",
+                "module",
+                "doc_type",
+                "source",
+                "chunk_index",
+            ],
+        )
+
+        # 5. 整理检索结果
+        results = []
+
+        for item in search_results[0]:
+            entity = item["entity"]
+
+            results.append({
+                "chunk_id": entity["chunk_id"],
+                "doc_id": entity["doc_id"],
+                "title": entity["title"],
+                "content": entity["content"],
+                "visibility": entity["visibility"],
+                "workspace_id": entity["workspace_id"],
+                "version": entity["version"],
+                "module": entity["module"],
+                "doc_type": entity["doc_type"],
+                "source": entity["source"],
+                "chunk_index": entity["chunk_index"],
+                "score": item["distance"],
+            })
+
+        return results
