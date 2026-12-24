@@ -1,26 +1,29 @@
 
 [
   {
-    "chunk_id": "PUBLIC-FD-FAQ-003-Q3",
+    "approval_id": "PUBLIC-FD-FAQ-003-Q3",
     "doc_id": "FD-FAQ-003",
     "title": "CSV/XLSX 数据导入必填列",
-    "section": "Q3：必须包含哪些列？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-003"
+    ],
     "visibility": "CUSTOMER",
-    "content": "CSV/XLSX 导入必须包含 external_id、name、event_time 三列。其中 event_time 必须使用带时区偏移的 ISO 8601 时间戳，例如 2026-12-15T09:30:00+08:00。",
-    "source": "FD-FAQ-003",
     "version": "1.0",
     "review_status": "APPROVED"
   },
   {
-    "chunk_id": "PUBLIC-FD-TS-005-429",
+    "approval_id": "PUBLIC-FD-TS-005-429",
     "doc_id": "FD-TS-005",
     "title": "API 限流 HTTP 429 排查指南",
-    "section": "完整故障排查指南",
+    "source_chunk_ids": [
+      "FD-TS-005-v1.0-001",
+      "FD-TS-005-v1.0-002",
+      "FD-TS-005-v1.0-003",
+      "FD-TS-005-v1.0-004",
+      "FD-TS-005-v1.0-005"
+    ],
     "visibility": "CUSTOMER",
-    "content": "调用 FlowDesk REST API 时返回 HTTP 429 和错误码 API-2003，表示当前工作空间在限流窗口内的请求数超过套餐额度，并不代表 Token 无效。Starter 套餐默认限额为 60 次/分钟，Business 为 300 次/分钟，Enterprise 为 1000 次/分钟。发生 429 时，应先读取 Retry-After 响应头，等待指定秒数，再采用指数退避和随机抖动重试。建议使用请求队列及令牌桶或漏桶控制请求速率，适当缓存 GET 查询结果，并检查是否存在过于频繁的轮询或重复任务。对于非幂等写请求，重试时必须使用相同的 Idempotency-Key。不要通过创建多个 Token 规避工作空间级别的限流。",
-    "source": "FD-TS-005",
     "version": "1.0",
     "review_status": "APPROVED"
   }
 ]
-
