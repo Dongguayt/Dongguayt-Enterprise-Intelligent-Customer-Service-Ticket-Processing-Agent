@@ -1,29 +1,1266 @@
-
 [
   {
-    "approval_id": "PUBLIC-FD-FAQ-003-Q3",
+    "approval_id": "REVIEW-FD-API-001-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-API-001",
+    "version": "1.0",
+    "title": "API 参考：认证、Token Scope 与通用错误 · 1. 基础信息",
+    "source_chunk_ids": [
+      "FD-API-001-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "dd8019288c08533443420ab260257d8aec05c4a778a9550e8df1ef6a05a0ef59"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-001-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-API-001",
+    "version": "1.0",
+    "title": "API 参考：认证、Token Scope 与通用错误 · 2. 认证头",
+    "source_chunk_ids": [
+      "FD-API-001-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "b9fe60ac507e443cc8dfc0309cc0b7778a644e1b43d00bbc0e95b1d50a4c8df3"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-001-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-API-001",
+    "version": "1.0",
+    "title": "API 参考：认证、Token Scope 与通用错误 · 3. 常见 Scope",
+    "source_chunk_ids": [
+      "FD-API-001-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "750c378594424aa62cc59675477f7240edc2aaa2907676ad0a3237d033075eba"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-001-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-API-001",
+    "version": "1.0",
+    "title": "API 参考：认证、Token Scope 与通用错误 · 4. 通用错误结构",
+    "source_chunk_ids": [
+      "FD-API-001-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "b53397ec8ecae2fd4624a9c0f0cbf2445b4afdb68581a520f4129ba9442def99"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-001-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-API-001",
+    "version": "1.0",
+    "title": "API 参考：认证、Token Scope 与通用错误 · 5. 幂等与重试",
+    "source_chunk_ids": [
+      "FD-API-001-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "1b5dc4308f7ec9f486140a887b28860e0a8d6438ac1b2dad8d09207aafb879ae"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-002-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-API-002",
+    "version": "1.0",
+    "title": "API 参考：工单查询与创建 · 4. 错误处理",
+    "source_chunk_ids": [
+      "FD-API-002-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "004c1e73f084605585797ad9aeef1f75b578435082ae58e3a7cc91898dbb0f13"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-003-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-API-003",
+    "version": "1.0",
+    "title": "API 参考：数据导入任务 · 1. 创建导入任务",
+    "source_chunk_ids": [
+      "FD-API-003-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5c94513688968046bc6af6d31368f1117429e6361e76e14eaf00badb07ee906a"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-003-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-API-003",
+    "version": "1.0",
+    "title": "API 参考：数据导入任务 · 2. 创建成功响应",
+    "source_chunk_ids": [
+      "FD-API-003-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "bcb91f185626f9a28da6ca972bf7e3fd551f9361a080cb732ab7f43e2d48dfd9"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-003-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-API-003",
+    "version": "1.0",
+    "title": "API 参考：数据导入任务 · 3. 查询任务",
+    "source_chunk_ids": [
+      "FD-API-003-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "e47b7c14ba743bb1766999c21ac25b2146cead719a996727e6903aec8938c1f4"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-003-v1.0-006",
+    "original_approval_id": null,
+    "doc_id": "FD-API-003",
+    "version": "1.0",
+    "title": "API 参考：数据导入任务 · 6. 注意事项",
+    "source_chunk_ids": [
+      "FD-API-003-v1.0-006"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "7881df787d3fbe6746940868707126503e61e067b6368c5519c773ba643f0b2e"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-004-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-API-004",
+    "version": "1.0",
+    "title": "API 参考：Webhook 订阅与事件投递 · 1. 创建订阅",
+    "source_chunk_ids": [
+      "FD-API-004-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "29d6109d9c5d762c59d162086954fbb5d27b474238a2a64323ed0e6335af8e3f"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-004-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-API-004",
+    "version": "1.0",
+    "title": "API 参考：Webhook 订阅与事件投递 · 2. 事件请求",
+    "source_chunk_ids": [
+      "FD-API-004-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "2e24035a98ba00575f76f5b3168b96b75361d377724be9dc97649fa87e7da974"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-004-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-API-004",
+    "version": "1.0",
+    "title": "API 参考：Webhook 订阅与事件投递 · 3. 接收端处理要求",
+    "source_chunk_ids": [
+      "FD-API-004-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "8fc58b40078e273da531ebbaabaedeee7f06a191043a1f60ac41b7cd8007f8ff"
+  },
+  {
+    "approval_id": "REVIEW-FD-API-004-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-API-004",
+    "version": "1.0",
+    "title": "API 参考：Webhook 订阅与事件投递 · 4. 重试",
+    "source_chunk_ids": [
+      "FD-API-004-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "e4206e7bbb1ae83ec0fa7ec37f7c88fb8ac945261eead838a25ab99b8f2c5daa"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-001-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-001",
+    "version": "1.0",
+    "title": "FAQ：登录、密码重置与账号锁定 · Q1：忘记密码怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-001-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "85717b9caba81e7f83cfff3c7f9efd725734fb53e7cae142e6e1e950b1aaa1bf",
+    "public_content": "忘记密码时，在登录页选择「忘记密码」，输入注册邮箱，在 30 分钟内打开邮件链接并设置新密码。请勿向客服提供密码。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-001-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-001",
+    "version": "1.0",
+    "title": "FAQ：登录、密码重置与账号锁定 · Q2：提示账号暂时锁定怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-001-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "d800b8ebad1ff32c3b35c592148a10ca3e30c6a6e0be5c308c81079a55a749df",
+    "public_content": "账号暂时锁定时，请等待 15 分钟或使用密码重置流程。临时锁定与管理员停用账号是两种不同状态。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-001-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-001",
+    "version": "1.0",
+    "title": "FAQ：登录、密码重置与账号锁定 · Q3：为什么我收不到密码重置邮件？",
+    "source_chunk_ids": [
+      "FD-FAQ-001-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "acd38078321d9f590780145c0643016061fcb61a299692fc13fed9bf653ca642",
+    "public_content": "收不到密码重置邮件时，请检查邮箱拼写、垃圾邮件和企业邮件隔离区。10 分钟后仍未收到，请通过正式工单联系支持。不要发送密码或验证码。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-001-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-001",
+    "version": "1.0",
+    "title": "FAQ：登录、密码重置与账号锁定 · Q4：启用了 MFA，但更换手机后无法验证怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-001-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "86ace6fe094a2d6d0d3437de153aa9aa053eb425b347e850a4c8b6a42ec56055",
+    "public_content": "更换手机后无法完成 MFA 验证，可在官方验证页面使用预先保存的恢复码。没有可用恢复码时，请联系工作空间管理员并按要求完成身份核验。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-001-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-001",
+    "version": "1.0",
+    "title": "FAQ：登录、密码重置与账号锁定 · Q5：被管理员停用后还能登录吗？",
+    "source_chunk_ids": [
+      "FD-FAQ-001-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "6d06481f44503e485d1dad8c0e932046130e8f7e5b74c64b112ef4a05bc78fd8"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-002-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-002",
+    "version": "1.0",
+    "title": "FAQ：角色、权限与功能访问 · Q1：我能登录，但看不到某个菜单，为什么？",
+    "source_chunk_ids": [
+      "FD-FAQ-002-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "369abc8699c4e681da058fe0c33131c6a6d0e60aa5ed1068ade84e4b6c6375e6",
+    "public_content": "登录后看不到菜单，请确认当前工作空间正确、成员状态为 ACTIVE，并请管理员核对角色是否具备所需权限。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-002-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-002",
+    "version": "1.0",
+    "title": "FAQ：角色、权限与功能访问 · Q2：谁可以给我分配权限？",
+    "source_chunk_ids": [
+      "FD-FAQ-002-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "7cff0b934dab286537c1214bfc72a594419e6daac1a222553abfc2ab1f1db60d"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-002-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-002",
+    "version": "1.0",
+    "title": "FAQ：角色、权限与功能访问 · Q3：为什么我无法导入数据？",
+    "source_chunk_ids": [
+      "FD-FAQ-002-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "c45418f38facf3007ff61b33ffe10fbe0bd36bec570f9544b967f12346094f36",
+    "public_content": "导入时报 E-1003，请联系工作空间 Owner 或 Admin 核对 data.import 权限。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-002-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-002",
+    "version": "1.0",
+    "title": "FAQ：角色、权限与功能访问 · Q4：Analyst 能否查看完整客户工单？",
+    "source_chunk_ids": [
+      "FD-FAQ-002-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "ee45bb49211a817f672b307107accd9542724432f9e7f3f5a826a8e242cdddaa"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-002-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-002",
+    "version": "1.0",
+    "title": "FAQ：角色、权限与功能访问 · Q5：权限刚被管理员修改，为什么页面还没有变化？",
+    "source_chunk_ids": [
+      "FD-FAQ-002-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "b394d39dbf5cc8b9a7d6b1883fcad7422399d5fc2d938017de1c1909a0acf4ee",
+    "public_content": "角色变更后请刷新页面或重新登录。若仍提示 IAM-2001，请通过工单说明受影响的操作，不要提供 Token。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-003-v1.0-001",
+    "original_approval_id": null,
     "doc_id": "FD-FAQ-003",
+    "version": "1.0",
+    "title": "FAQ：CSV/XLSX 数据导入 · Q1：支持哪些文件格式？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "808cc6afc647b04fb8ac5de63ccfa257f2f54a638df78b09fb97b0a044f80dac",
+    "public_content": "导入支持 UTF-8 编码的 CSV 和 XLSX。XLSX 默认读取第一个工作表，不执行宏。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-003-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-003",
+    "version": "1.0",
+    "title": "FAQ：CSV/XLSX 数据导入 · Q2：文件大小和行数限制是多少？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "fd79433f10ef875542caa07b15a07a29b810713b7ee3697ca651794fa6da48c8"
+  },
+  {
+    "approval_id": "PUBLIC-FD-FAQ-003-Q3-003",
+    "original_approval_id": "PUBLIC-FD-FAQ-003-Q3",
+    "doc_id": "FD-FAQ-003",
+    "version": "1.0",
     "title": "CSV/XLSX 数据导入必填列",
     "source_chunk_ids": [
       "FD-FAQ-003-v1.0-003"
     ],
     "visibility": "CUSTOMER",
-    "version": "1.0",
-    "review_status": "APPROVED"
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "09694c838766289e7a966413288a5c485561ee9512b472367ebe018b581d1b93"
   },
   {
-    "approval_id": "PUBLIC-FD-TS-005-429",
+    "approval_id": "REVIEW-FD-FAQ-003-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-003",
+    "version": "1.0",
+    "title": "FAQ：CSV/XLSX 数据导入 · Q4：为什么有一行错误导致整批导入失败？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "6497a1e4c197b099cb50e47bd94014d17479b9ab1edcbf9f8402914925f354c5"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-003-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-003",
+    "version": "1.0",
+    "title": "FAQ：CSV/XLSX 数据导入 · Q5：重复 external_id 怎么处理？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5a2c829b9ee070928a9152fc17d0e48846813573171598df88db3629258a0fbc"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-003-v1.0-006",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-003",
+    "version": "1.0",
+    "title": "FAQ：CSV/XLSX 数据导入 · Q6：导入成功后为什么报表没有马上变化？",
+    "source_chunk_ids": [
+      "FD-FAQ-003-v1.0-006"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "7cfae3630497a0ca5b4b8497f297aa8a3e7a32c924640015d9fcb1714e8dffbb"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-004-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-004",
+    "version": "1.0",
+    "title": "FAQ：Analytics 报表和数据刷新 · Q1：报表是实时的吗？",
+    "source_chunk_ids": [
+      "FD-FAQ-004-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "463b6414df75a4489f9de54cd8fd3391a6b719fa90ef8065486cf1a98d2aaa66"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-004-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-004",
+    "version": "1.0",
+    "title": "FAQ：Analytics 报表和数据刷新 · Q2：导入任务成功，但报表数量没有变化？",
+    "source_chunk_ids": [
+      "FD-FAQ-004-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "5e0cbb92a78665826ee31f81d01812ee86115e17a05cdaf45d9159b2acdee53f",
+    "public_content": "导入成功但报表未更新，请等待一个刷新周期，核对数据集、状态、日期范围和工作空间时区。超过 30 分钟仍未更新，请联系支持。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-004-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-004",
+    "version": "1.0",
+    "title": "FAQ：Analytics 报表和数据刷新 · Q3：为什么某一天的数据显示在前一天或后一天？",
+    "source_chunk_ids": [
+      "FD-FAQ-004-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "4fc8de977611d1d2ed9d60d3eed78acb23d6d520436e789edad86b59d0f4d3c2"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-004-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-004",
+    "version": "1.0",
+    "title": "FAQ：Analytics 报表和数据刷新 · Q4：Analyst 可以导出明细吗？",
+    "source_chunk_ids": [
+      "FD-FAQ-004-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "91b860ccd80efa34633d2451137589bc8444b5c2fc8720d021e54da73df09d6f"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-004-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-004",
+    "version": "1.0",
+    "title": "FAQ：Analytics 报表和数据刷新 · Q5：我看不到客服报表？",
+    "source_chunk_ids": [
+      "FD-FAQ-004-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "efb2751176ce17d18d4fce9227cdbd380790be553172ac8546edb5088c7bad87"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-005-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-005",
+    "version": "1.0",
+    "title": "FAQ：API Token、限流与 Webhook · Q1：API Token 在哪里创建？",
+    "source_chunk_ids": [
+      "FD-FAQ-005-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "afdc5f4914f0759ffae7bc97941bedbb11161169194dbca99448579c917e4de0"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-005-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-005",
+    "version": "1.0",
+    "title": "FAQ：API Token、限流与 Webhook · Q2：API 返回 401 怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-005-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "af27ec04ed56fe2dacbc9026aec38c45eb0d3d67408330b17af805cb8a444ef2",
+    "public_content": "API 返回 401 时，请在本地核对 Authorization 请求头的 Bearer 格式、Token 有效状态和请求环境。不要将 Token 粘贴到聊天或工单。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-005-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-005",
+    "version": "1.0",
+    "title": "FAQ：API Token、限流与 Webhook · Q4：Webhook 收到重复事件怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-005-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "41d0d56059087e6b422ebbef292e34194bf9fcd32557fb76d47a0380888a3c1d",
+    "public_content": "Webhook 可能重复投递。请先验签，按 event_id 去重，尽快返回 2xx，再异步处理。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-005-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-005",
+    "version": "1.0",
+    "title": "FAQ：API Token、限流与 Webhook · Q5：Webhook 签名校验失败怎么办？",
+    "source_chunk_ids": [
+      "FD-FAQ-005-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "02fcbf6b98e6a9e66f9bef8b8425f9f63b3905b32701c968936e53b59c0ce2e4"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-007-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-007",
+    "version": "1.0",
+    "title": "FAQ：工单状态、回复与重新提交 · Q1：NEW 和 TRIAGED 有什么区别？",
+    "source_chunk_ids": [
+      "FD-FAQ-007-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "3ff6355d39c9ed158f527c47cdbec17702cb08c9665091bdbf3bf5338af1797b",
+    "public_content": "工单状态 NEW 表示已收到、待分类，TRIAGED 表示已完成初步分类。"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-007-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-007",
+    "version": "1.0",
+    "title": "FAQ：工单状态、回复与重新提交 · Q2：为什么工单变成 WAITING_CUSTOMER？",
+    "source_chunk_ids": [
+      "FD-FAQ-007-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "3713951dfa86369f1d3121ed9cb54f975e08f47e5c7ce6743afa79f6b56040d9"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-007-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-007",
+    "version": "1.0",
+    "title": "FAQ：工单状态、回复与重新提交 · Q3：RESOLVED 是否等于 CLOSED？",
+    "source_chunk_ids": [
+      "FD-FAQ-007-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "741d8ed0017da994b21fde8afc2d47cb18a3dfd6ae13b69459250841ec167a26"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-007-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-007",
+    "version": "1.0",
+    "title": "FAQ：工单状态、回复与重新提交 · Q4：CLOSED 后还能重新打开吗？",
+    "source_chunk_ids": [
+      "FD-FAQ-007-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "2e581fc4b03dd2ba5db306da0b6d8a9bc47943caf403c662b6111a82a9582cc9"
+  },
+  {
+    "approval_id": "REVIEW-FD-FAQ-007-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-FAQ-007",
+    "version": "1.0",
+    "title": "FAQ：工单状态、回复与重新提交 · Q5：AI 草稿会自动发给我吗？",
+    "source_chunk_ids": [
+      "FD-FAQ-007-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "b34ed69697f411014594ea0a04e698ff4413de63ac534d0068f0b325d5dad717",
+    "public_content": "正式工单的 AI 回复草稿须经有权限的客服审核后才能发送。"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-001-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-001",
+    "version": "1.0",
+    "title": "FlowDesk Cloud 产品总览 · 3. 套餐和功能限制",
+    "source_chunk_ids": [
+      "FD-PRD-001-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "6566026de6478661da31f0afbeb01ca3aa33ef90bd34d7e66c1f2d714d958be6"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-001-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-001",
+    "version": "1.0",
+    "title": "FlowDesk Cloud 产品总览 · 5. 支持入口",
+    "source_chunk_ids": [
+      "FD-PRD-001-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "714b2bc6be5f0479d84f6a54edd2b67b26432a556ab2b2417503b7f5977cd7e8",
+    "public_content": "如需人工支持，请在 FlowDesk 控制台的「帮助与支持」页面创建工单。"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-002-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-002",
+    "version": "1.0",
+    "title": "工作空间与多租户数据隔离 · 3. 用户加入工作空间",
+    "source_chunk_ids": [
+      "FD-PRD-002-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "9d003f73556672e4a2b22bfd3ff4603e60eb5f3dc60e5a069bd96a240d8251e8"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-003-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-003",
+    "version": "1.0",
+    "title": "账号登录、密码与会话管理 · 1. 登录方式",
+    "source_chunk_ids": [
+      "FD-PRD-003-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "38442c75325021179e459dea1bea2424194f9dbe27223865c2e014e08f422042"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-003-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-003",
+    "version": "1.0",
+    "title": "账号登录、密码与会话管理 · 5. 密码重置步骤",
+    "source_chunk_ids": [
+      "FD-PRD-003-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "84a806deab6bd2bf568bda66b6412dfc0a43adebabc4c23a1e50ac2b15b12566"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-004-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-004",
+    "version": "1.0",
+    "title": "企业成员与组织管理 · 1. 成员管理",
+    "source_chunk_ids": [
+      "FD-PRD-004-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "f6f1a0c4d304ba2622c8aa853031fc7eba626fbcecf1a0c0f803b81b53a44cbe"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-004-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-004",
+    "version": "1.0",
+    "title": "企业成员与组织管理 · 2. 成员状态",
+    "source_chunk_ids": [
+      "FD-PRD-004-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "d8271b700fba73bed741024501de2716a3404fa83e3bb7884f1fdd88016286c3"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-004-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-004",
+    "version": "1.0",
+    "title": "企业成员与组织管理 · 3. 邀请成员",
+    "source_chunk_ids": [
+      "FD-PRD-004-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "c5d9badf6055437d992f2f205d81eacd5669336a5317165886e7979ac2323c23"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-005-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-005",
+    "version": "1.0",
+    "title": "角色权限控制（RBAC） · 1. 角色",
+    "source_chunk_ids": [
+      "FD-PRD-005-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "6a17a09a693734ee31f553b1f1973ef98c687eb433ba516b176134114478ad42"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-006-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-006",
+    "version": "1.0",
+    "title": "Data Center 数据导入与导出 · 1. 功能说明",
+    "source_chunk_ids": [
+      "FD-PRD-006-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "cf5b734a6f704fae8351901fa486250c2076be44f8760e6de586d215d534221a"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-006-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-006",
+    "version": "1.0",
+    "title": "Data Center 数据导入与导出 · 2. 文件限制",
+    "source_chunk_ids": [
+      "FD-PRD-006-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "8979cf280c4e69a129bbf1d67920ba3801123586131f900d1e97f492424f2cb1"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-006-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-006",
+    "version": "1.0",
+    "title": "Data Center 数据导入与导出 · 3. 导入字段",
+    "source_chunk_ids": [
+      "FD-PRD-006-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5baf18d7bdb70a6da258598535478874b875195acc8740585cda68f1b1e748b0"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-006-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-006",
+    "version": "1.0",
+    "title": "Data Center 数据导入与导出 · 5. 操作流程",
+    "source_chunk_ids": [
+      "FD-PRD-006-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "2d668a123be1832f77473ed572cf5721e333418fdc25958a78062ff65f9db7f0"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-006-v1.0-006",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-006",
+    "version": "1.0",
+    "title": "Data Center 数据导入与导出 · 6. 权限",
+    "source_chunk_ids": [
+      "FD-PRD-006-v1.0-006"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "b02f83c56975d4d0390424b27fa776d46dbcaa901f53f2048dc27f5581e8f0ee"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-007-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-007",
+    "version": "1.0",
+    "title": "Analytics 分析报表 · 2. 报表范围",
+    "source_chunk_ids": [
+      "FD-PRD-007-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5d7867fbdf8906e0bc52a4524780c6174c1ecc619e27c9fa59f88bc0328968fc"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-007-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-007",
+    "version": "1.0",
+    "title": "Analytics 分析报表 · 3. 数据刷新",
+    "source_chunk_ids": [
+      "FD-PRD-007-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "ec95f80dc6a46885a27eb84e4c68a21fe0f1f63883a3dd51c6ea2a6801550651"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-007-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-007",
+    "version": "1.0",
+    "title": "Analytics 分析报表 · 4. 筛选与时区",
+    "source_chunk_ids": [
+      "FD-PRD-007-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5bf40f78247995f797366954de658411d7d6561ab84bf5000ecf28ea934018a3"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-007-v1.0-005",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-007",
+    "version": "1.0",
+    "title": "Analytics 分析报表 · 5. 权限与导出",
+    "source_chunk_ids": [
+      "FD-PRD-007-v1.0-005"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "655eb31a58666cecdd7e4b90154546e4901ef2d8c90196b3c583564d65bc54f5"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-008-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-008",
+    "version": "1.0",
+    "title": "Open API 与第三方集成 · 1. API 概览",
+    "source_chunk_ids": [
+      "FD-PRD-008-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "fb55018c08382903060fa1f979f607796f10cf7218ef6286bfa85b2f765c89c6"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-008-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-008",
+    "version": "1.0",
+    "title": "Open API 与第三方集成 · 3. 限流",
+    "source_chunk_ids": [
+      "FD-PRD-008-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "15e265fff74c75b6138977fc630f594d3ae927258c6e18a197e339e3226420f9"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-010-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-010",
+    "version": "1.0",
+    "title": "通知邮件与系统消息 · 1. 通知类型",
+    "source_chunk_ids": [
+      "FD-PRD-010-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "d47159c22f49ba76483bed48241222b88a0916bbd310f7b57cf564db077026b7"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-010-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-010",
+    "version": "1.0",
+    "title": "通知邮件与系统消息 · 2. 邮件送达排查",
+    "source_chunk_ids": [
+      "FD-PRD-010-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "93dc7ee54be685d9055b1140bf56f04b4b531c0f1980ecfa187eb77786ab0e07"
+  },
+  {
+    "approval_id": "REVIEW-FD-PRD-010-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-PRD-010",
+    "version": "1.0",
+    "title": "通知邮件与系统消息 · 4. 安全",
+    "source_chunk_ids": [
+      "FD-PRD-010-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "325d7730d2f24703ba2cedd76d180401fa27ef5d0395bddf637c2e6832899473"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-001-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-001",
+    "version": "1.0",
+    "title": "故障排查：登录失败与账号锁定 · 错误代码",
+    "source_chunk_ids": [
+      "FD-TS-001-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "e759c9355131d13fc7629f752a8f40a0ea2f59bc9c1e5fd6e824791f9069cb1e",
+    "public_content": "遇到 AUTH-1001 请检查邮箱或重置密码。AUTH-1002 可等待 15 分钟或重置密码。AUTH-1003 请检查设备时间或在验证页面使用有效恢复码。AUTH-1004 请重新登录。AUTH-1005 请联系工作空间管理员。"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-002-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-002",
+    "version": "1.0",
+    "title": "故障排查：功能不可见与权限不足 · 适用范围",
+    "source_chunk_ids": [
+      "FD-TS-002-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "9483db102f0c211f29762257b46a4e4c73ae82ceff14e0f6755d352bfae198ca"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-002-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-002",
+    "version": "1.0",
+    "title": "故障排查：功能不可见与权限不足 · 错误代码",
+    "source_chunk_ids": [
+      "FD-TS-002-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "ce15719f8df0f1c15ff91a2ebb16700a1f6ec2c99f02d34e68939d36e2f388ab",
+    "public_content": "IAM-2001 表示权限不足，请核对角色。IAM-2002 表示资源不可见。IAM-2003 请刷新后重试。"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-003-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-003",
+    "version": "1.0",
+    "title": "故障排查：数据导入错误码 E-1001～E-1007 · 错误码速查",
+    "source_chunk_ids": [
+      "FD-TS-003-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "03a9a278782c76c29b97391871697c8c72558164185155e15eb82e8fa02f5023"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-003-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-003",
+    "version": "1.0",
+    "title": "故障排查：数据导入错误码 E-1001～E-1007 · 通用排查流程",
+    "source_chunk_ids": [
+      "FD-TS-003-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "a1a10c4dd33d750930bce90fc90d6f635fc4a01253e4a5d5803e3d9ad19071d7",
+    "public_content": "导入失败时，打开「Data Center → 导入历史」，选择失败任务，下载错误报告并按行号、字段和错误码修正。核对目标数据集和套餐限制，再上传验证，通过后确认导入。"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-003-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-003",
+    "version": "1.0",
+    "title": "故障排查：数据导入错误码 E-1001～E-1007 · 原子提交说明",
+    "source_chunk_ids": [
+      "FD-TS-003-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "d244a93bf39001b9abe50dbab37c4c729527e669e78bdd2d1ca71953a83f92d6"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-004-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-004",
+    "version": "1.0",
+    "title": "故障排查：API 认证与权限错误 · 错误代码",
+    "source_chunk_ids": [
+      "FD-TS-004-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5e9eae2975479a736e4b3cd05938fd1d16f88dc8bb5e3c68c29e57e078bb367b"
+  },
+  {
+    "approval_id": "PUBLIC-FD-TS-005-429-001",
+    "original_approval_id": "PUBLIC-FD-TS-005-429",
     "doc_id": "FD-TS-005",
+    "version": "1.0",
     "title": "API 限流 HTTP 429 排查指南",
     "source_chunk_ids": [
-      "FD-TS-005-v1.0-001",
-      "FD-TS-005-v1.0-002",
-      "FD-TS-005-v1.0-003",
-      "FD-TS-005-v1.0-004",
+      "FD-TS-005-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "a79300f55c9ca5641db87aaa6b017325c427b426b2a3630dec1a0a324b19eebb"
+  },
+  {
+    "approval_id": "PUBLIC-FD-TS-005-429-002",
+    "original_approval_id": "PUBLIC-FD-TS-005-429",
+    "doc_id": "FD-TS-005",
+    "version": "1.0",
+    "title": "API 限流 HTTP 429 排查指南",
+    "source_chunk_ids": [
+      "FD-TS-005-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "1f9e89eef97d18953fb7bb1cd20a10e273afc2c0199aae742f645ca043f048bc"
+  },
+  {
+    "approval_id": "PUBLIC-FD-TS-005-429-003",
+    "original_approval_id": "PUBLIC-FD-TS-005-429",
+    "doc_id": "FD-TS-005",
+    "version": "1.0",
+    "title": "API 限流 HTTP 429 排查指南",
+    "source_chunk_ids": [
+      "FD-TS-005-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "862c22689f1154b41385461e8542bc2b633b538cf1af2871b6e0d217213a21e2"
+  },
+  {
+    "approval_id": "PUBLIC-FD-TS-005-429-004",
+    "original_approval_id": "PUBLIC-FD-TS-005-429",
+    "doc_id": "FD-TS-005",
+    "version": "1.0",
+    "title": "API 限流 HTTP 429 排查指南",
+    "source_chunk_ids": [
+      "FD-TS-005-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "ec53779639cfdf6e6b95dcfc7fb3b5c804b56e60fd2ff06a26134d808ab00a95"
+  },
+  {
+    "approval_id": "PUBLIC-FD-TS-005-429-005",
+    "original_approval_id": "PUBLIC-FD-TS-005-429",
+    "doc_id": "FD-TS-005",
+    "version": "1.0",
+    "title": "API 限流 HTTP 429 排查指南",
+    "source_chunk_ids": [
       "FD-TS-005-v1.0-005"
     ],
     "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "42996b493c2b8c2e2ab7de881a23a49193c214c136ab0b62bfac8864d0e66fcf"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-006-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-006",
     "version": "1.0",
-    "review_status": "APPROVED"
+    "title": "故障排查：Webhook 签名与投递失败 · 常见现象",
+    "source_chunk_ids": [
+      "FD-TS-006-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "f6310237e7ce4af63c2b9109a87c080c5995eb213204cfccc9cd361271bef465"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-006-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-006",
+    "version": "1.0",
+    "title": "故障排查：Webhook 签名与投递失败 · 错误代码",
+    "source_chunk_ids": [
+      "FD-TS-006-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "d09e7ef3b38cd4d1a77944e49a630e40b1c0a11f6e3b4f0590fbbc0c169dc771"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-006-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-006",
+    "version": "1.0",
+    "title": "故障排查：Webhook 签名与投递失败 · 排查流程",
+    "source_chunk_ids": [
+      "FD-TS-006-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "d64eebd6d2239291c353d0007920e83fa1e5e5bfcc82ed254740c8b3d8068a09"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-006-v1.0-004",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-006",
+    "version": "1.0",
+    "title": "故障排查：Webhook 签名与投递失败 · 重试与暂停",
+    "source_chunk_ids": [
+      "FD-TS-006-v1.0-004"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "4fedc37f28c7d6d77b965fb56e9d94131582bcf5d7db7bd05a79b8d34f65587e"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-007-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-007",
+    "version": "1.0",
+    "title": "故障排查：报表延迟与时间范围不一致 · 现象",
+    "source_chunk_ids": [
+      "FD-TS-007-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "0ebcbbf2189c8f064a021e6e5542bba6db8c25a4ccdb20cf0a26854bc01f0da4"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-007-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-007",
+    "version": "1.0",
+    "title": "故障排查：报表延迟与时间范围不一致 · 预期行为",
+    "source_chunk_ids": [
+      "FD-TS-007-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "5fe1d1417a369bd9f381b53a3fc0e192ff89ebc6022198b65a144e63f1717a0d"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-007-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-007",
+    "version": "1.0",
+    "title": "故障排查：报表延迟与时间范围不一致 · 排查步骤",
+    "source_chunk_ids": [
+      "FD-TS-007-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "SANITIZED",
+    "source_sha256": "12b66602726c2cf2f3b3e714ea2049f747ca22afcac31b034af355c745ffaa5e",
+    "public_content": "报表延迟时，先查看「数据截至时间」，核对工作空间、数据集、状态、日期范围、时区及 event_time 偏移。等待 15 分钟后刷新。超过 30 分钟仍未更新，请提交工单并注明报表名称、数据截至时间和导入任务 ID。"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-008-v1.0-001",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-008",
+    "version": "1.0",
+    "title": "故障排查：上传文件安全校验失败 · 适用范围",
+    "source_chunk_ids": [
+      "FD-TS-008-v1.0-001"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "acfc36129c9fd035028bcec8fe202b051e063933cda52649146a43123543b2ba"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-008-v1.0-002",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-008",
+    "version": "1.0",
+    "title": "故障排查：上传文件安全校验失败 · 常见原因",
+    "source_chunk_ids": [
+      "FD-TS-008-v1.0-002"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "34658ed2a64d1ef00476a5fc7cb8fab9d5dcf591f1660ca40bf4cff72bf29ad9"
+  },
+  {
+    "approval_id": "REVIEW-FD-TS-008-v1.0-003",
+    "original_approval_id": null,
+    "doc_id": "FD-TS-008",
+    "version": "1.0",
+    "title": "故障排查：上传文件安全校验失败 · 排查步骤",
+    "source_chunk_ids": [
+      "FD-TS-008-v1.0-003"
+    ],
+    "visibility": "CUSTOMER",
+    "review_status": "APPROVED",
+    "mode": "PUBLIC",
+    "source_sha256": "ce7cef6fda6453b472771e531019f227bc93eb61f8581f215ca260de90738fde"
   }
 ]

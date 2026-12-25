@@ -1,4 +1,5 @@
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -55,89 +56,76 @@ class KnowledgeIngestionService:
 
         return whitelist
 
-    def _build_visibility_map(self) -> dict[str, str]:
-        """根据白名单构建 Chunk ID 与可见性映射"""
+    @staticmethod
+    def _review_index(whitelist: list[dict]) -> dict[str, dict]:
+        index = {}
+        approvals = set()
+        for item in whitelist:
+            if not isinstance(item, dict):
+                raise ValueError("审批记录必须是对象")
+            ids = item.get("source_chunk_ids")
+            approval = item.get("approval_id")
+            if not isinstance(ids, list) or len(ids) != 1 or not isinstance(ids[0], str):
+                raise ValueError("新版清单每条记录须绑定一个片段")
+            key = ids[0]
+            if not isinstance(approval, str) or not approval.strip() or approval in approvals or key in index:
+                raise ValueError(f"审批 ID 无效或记录重复 {key}")
+            if item.get("visibility") != "CUSTOMER" or item.get("review_status") not in ("APPROVED", "PENDING", "REJECTED"):
+                raise ValueError(f"审批范围或状态无效 {key}")
+            mode = item.get("mode")
+            if mode not in ("PUBLIC", "SANITIZED"):
+                raise ValueError(f"未知公开方式 {key}")
+            if mode == "SANITIZED":
+                body = item.get("public_content")
+                if not isinstance(body, str) or not body.strip():
+                    raise ValueError(f"缺少对外正文 {key}")
+            elif "public_content" in item:
+                raise ValueError(f"原文模式不能携带改写正文 {key}")
+            if not isinstance(item.get("title"), str) or not item["title"].strip():
+                raise ValueError(f"缺少对外标题 {key}")
+            approvals.add(approval)
+            index[key] = item
+        return index
 
-        visibility_map = {}
-
-        for item in self.whitelist:
-            if item.get("review_status") != "APPROVED":
-                continue
-
-            if item.get("visibility") != "CUSTOMER":
-                continue
-
-            source_chunk_ids = item.get("source_chunk_ids", [])
-
-            if not source_chunk_ids:
-                raise ValueError(
-                    f"白名单记录缺少 source_chunk_ids："
-                    f"{item.get('approval_id')}"
-                )
-
-            for chunk_id in source_chunk_ids:
-                if chunk_id in visibility_map:
-                    raise ValueError(
-                        f"Chunk 重复出现在公开白名单中：{chunk_id}"
-                    )
-
-                visibility_map[chunk_id] = "CUSTOMER"
-
-        return visibility_map
-
-    def prepare_documents(
-        self,
-        documents: list[Document],
-    ) -> list[dict]:
-        """将 LangChain Document 转换为 Milvus 数据"""
-
-        visibility_map = self._build_visibility_map()
-
+    def prepare_documents(self, documents: list[Document]) -> list[dict]:
+        """完整批次校验通过后才允许调用 Embedding。"""
+        review = self._review_index(self.whitelist)
         records = []
-        found_chunk_ids = set()
-
+        seen = set()
         for document in documents:
-            metadata = document.metadata
-            chunk_id = metadata["chunk_id"]
-
-            if chunk_id in found_chunk_ids:
-                raise ValueError(
-                    f"发现重复 Chunk ID：{chunk_id}"
-                )
-
-            found_chunk_ids.add(chunk_id)
-
-            # 默认 INTERNAL，审批通过后设置为 CUSTOMER
-            visibility = visibility_map.get(
-                chunk_id,
-                "INTERNAL",
-            )
-
-            records.append({
-                "chunk_id": chunk_id,
-                "doc_id": metadata["doc_id"],
-                "content": document.page_content,
-                "workspace_id": PLATFORM_WORKSPACE_ID,
-                "visibility": visibility,
-                "version": metadata["version"],
-                "title": metadata["title"],
-                "module": metadata["module"],
-                "doc_type": metadata["doc_type"],
-                "source": metadata["source"],
-                "chunk_index": metadata["chunk_index"],
-            })
-
-        # 检查白名单中的 Chunk 是否全部存在
-        missing_chunk_ids = (
-            set(visibility_map.keys()) - found_chunk_ids
-        )
-
-        if missing_chunk_ids:
-            raise ValueError(
-                f"以下公开 Chunk 未在切分结果中找到："
-                f"{sorted(missing_chunk_ids)}"
-            )
-
+            m = document.metadata
+            key = m["chunk_id"]
+            if key in seen or key.endswith("-PUBLIC"):
+                raise ValueError(f"重复或保留的片段 ID {key}")
+            seen.add(key)
+            record = {field: m[field] for field in (
+                "chunk_id", "doc_id", "version", "title", "module",
+                "doc_type", "source", "chunk_index",
+            )}
+            record.update(content=document.page_content,
+                          workspace_id=PLATFORM_WORKSPACE_ID, visibility="INTERNAL")
+            records.append(record)
+            item = review.get(key)
+            if item is None:
+                continue
+            digest = hashlib.sha256(document.page_content.encode("utf-8")).hexdigest()
+            if (item.get("doc_id") != m["doc_id"]
+                    or item.get("version") != str(m["version"])
+                    or item.get("source_sha256") != digest):
+                raise ValueError(f"来源、版本或正文已变化，请重新审核 {key}")
+            if item["review_status"] != "APPROVED":
+                continue
+            if item["mode"] == "PUBLIC":
+                record["visibility"] = "CUSTOMER"
+            else:
+                # 保留内部原文。公开副本只携带批准正文和可展示的来源标识。
+                records.append(dict(record, chunk_id=key + "-PUBLIC",
+                                    title=item["title"], source=key,
+                                    content=item["public_content"].strip(),
+                                    visibility="CUSTOMER"))
+        missing = review.keys() - seen
+        if missing:
+            raise ValueError(f"清单引用缺失 {sorted(missing)}")
         return records
 
     async def ingest_documents(
