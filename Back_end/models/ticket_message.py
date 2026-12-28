@@ -19,12 +19,23 @@ class TicketMessage(Base):
 
     # 唯一约束及索引
     __table_args__ = (
+
+        # 消息幂等约束
         UniqueConstraint(
             "workspace_id",
             "ticket_id",
             "message_key",
             name="uq_ticket_message_key"
         ),
+
+        # 为 agent_runs 的组合外键提供约束
+        UniqueConstraint(
+            "workspace_id",
+            "ticket_id",
+            "id",
+            name="uq_ticket_message_workspace_ticket_id"
+        ),
+
         Index(
             "ix_ticket_message_workspace_ticket_id",
             "workspace_id",

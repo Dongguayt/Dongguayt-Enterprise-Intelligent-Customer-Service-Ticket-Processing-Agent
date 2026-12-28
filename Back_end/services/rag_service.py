@@ -99,7 +99,7 @@ class RAGService:
 
         # 提取回答中的引用编号
         references = re.findall(
-            r"\[([0-9]+)\]",
+            r"\[([0-9]+)]",
             answer,
         )
 

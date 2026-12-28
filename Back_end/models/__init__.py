@@ -6,6 +6,7 @@ from models.subscription import Subscription
 from models.ticket import Ticket
 from models.ticket_message import TicketMessage
 from models.ticket_event import TicketEvent
+from models.agent_run import AgentRun
 
 __all__ = [
     "Workspace",
@@ -16,4 +17,5 @@ __all__ = [
     "Ticket",
     "TicketMessage",
     "TicketEvent",
+    "AgentRun",
 ]

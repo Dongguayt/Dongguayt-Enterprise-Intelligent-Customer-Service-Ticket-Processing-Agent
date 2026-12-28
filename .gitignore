@@ -36,3 +36,6 @@ Thumbs.db
 # 临时文件
 *.tmp
 *.bak
+
+# LangGraph SQLite checkpoints
+Back_end/data/checkpoints/

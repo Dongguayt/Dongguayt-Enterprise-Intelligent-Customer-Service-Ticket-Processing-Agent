@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from utils.exception_handlers import register_exception_handlers
-from routers import health, ready,auth,ticket
+from routers import health, ready,auth,ticket,agent_run
 from config.db_config import async_engine
 from config.milvus_config import create_milvus_client
 
@@ -48,6 +48,7 @@ app.include_router(health.router)# 健康检查路由（前后端）
 app.include_router(ready.router)# 就绪检查路由(Milvus MySQL检查)
 app.include_router(auth.router)# 认证路由（登录）
 app.include_router(ticket.router)# 工单路由（创建工单）
+app.include_router(agent_run.router)# Agent 任务路由（创建任务、查询任务）
 
 
 @app.get('/')
