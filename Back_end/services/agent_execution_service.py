@@ -1,10 +1,13 @@
 import logging
-import time
 
 from datetime import datetime, timezone
+from time import perf_counter
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from langgraph.graph.state import CompiledStateGraph
+from langchain_core.runnables import RunnableConfig
 
 from agents.graph import get_agent_graph
 from agents.state import AgentState
@@ -21,6 +24,223 @@ from crud.ticket import get_ticket_by_id
 logger = logging.getLogger(__name__)
 
 
+# ============================================================
+# 1. 执行 LangGraph 并记录真实执行轨迹
+# ============================================================
+
+
+async def _execute_graph_with_trace(
+    graph: CompiledStateGraph,
+    input_state: AgentState,
+    config: RunnableConfig,
+    trace: list[dict],
+) -> dict:
+    """
+    执行 LangGraph 工作流。
+
+    通过 astream 动态记录实际执行的节点，
+    完成后从 Checkpoint 中获取完整状态。
+    """
+
+    start_time = perf_counter()
+
+    async for event in graph.astream(
+        input_state,
+        config=config,
+        stream_mode="updates",
+    ):
+
+        for node_name in event:
+
+            # 跳过 LangGraph 内部事件
+            if node_name.startswith("__"):
+                continue
+
+            elapsed_ms = int(
+                (perf_counter() - start_time) * 1000
+            )
+
+            trace.append(
+                {
+                    "node": node_name,
+                    "status": "COMPLETED",
+                    "elapsed_ms": elapsed_ms,
+                }
+            )
+
+    # 获取最终工作流状态
+    snapshot = await graph.aget_state(config)
+
+    result = dict(snapshot.values)
+
+    if not result:
+        raise RuntimeError("Agent 工作流未返回有效状态")
+
+    # 校验工作流归属
+    for field in (
+        "workspace_id",
+        "ticket_id",
+        "requester_id",
+        "run_id",
+        "message_id",
+    ):
+        if result.get(field) != input_state[field]:
+            raise RuntimeError(
+                f"Agent 工作流状态不一致：{field}"
+            )
+
+    # Day12 暂时没有中断等待节点
+    if snapshot.next:
+        raise RuntimeError("Agent 工作流尚未执行完成")
+
+    if not trace:
+        raise RuntimeError("Agent 工作流未产生执行轨迹")
+
+    if result.get("selected_branch") != trace[-1]["node"]:
+        raise RuntimeError("最终业务分支与执行轨迹不一致")
+
+    return result
+
+
+# ============================================================
+# 2. 构建 AgentRun 分析结果
+# ============================================================
+
+
+def _build_run_analysis(result: dict) -> dict:
+    """提取需要持久化到 MySQL 的结构化分析结果"""
+
+    return {
+        # 历史对话摘要
+        "summary": result.get("summary", ""),
+
+        # 当前工单分析
+        "issue_summary": result.get("issue_summary"),
+        "category": result.get("category"),
+        "priority": result.get("priority"),
+
+        # 已知业务信息
+        "error_code": result.get("error_code"),
+
+        "error_code_history": result.get(
+            "error_code_history", []
+        ),
+
+        "impact_scope": result.get("impact_scope"),
+
+        "attempted_steps": result.get(
+            "attempted_steps", []
+        ),
+
+        "missing_fields": result.get(
+            "missing_fields", []
+        ),
+
+        # 模型建议
+        "suggested_route": result.get(
+            "suggested_route"
+        ),
+
+        "suggested_route_reason": result.get(
+            "suggested_route_reason"
+        ),
+
+        "secondary_intents": result.get(
+            "secondary_intents", []
+        ),
+
+        "analysis_failed": result.get(
+            "analysis_failed", False
+        ),
+
+        # 最终路由决策
+        "route_reason": result.get("route_reason"),
+
+        "selected_branch": result.get(
+            "selected_branch"
+        ),
+
+        "risk_flags": result.get("risk_flags", []),
+
+        "need_human": result.get("need_human", False),
+
+        "handoff_reason": result.get(
+            "handoff_reason"
+        ),
+
+        # 当前剩余执行预算
+        "remaining_clarifications": result.get(
+            "remaining_clarifications"
+        ),
+
+        "remaining_rewrites": result.get(
+            "remaining_rewrites"
+        ),
+
+        "remaining_tool_calls": result.get(
+            "remaining_tool_calls"
+        ),
+    }
+
+
+# ============================================================
+# 3. 确定 AgentRun 最终状态
+# ============================================================
+
+
+def _resolve_run_status(result: dict) -> str:
+    """根据实际执行分支确定任务状态"""
+
+    selected_branch = result.get("selected_branch")
+    route = result.get("route")
+    need_human = result.get("need_human", False)
+
+    # 直接人工交接
+    if selected_branch == "handoff":
+
+        if route is not None or not need_human:
+            raise RuntimeError("人工交接分支状态异常")
+
+        return "HANDED_OFF"
+
+    # 高风险操作
+    # 后续接入审批机制后改为 WAITING_REVIEW
+    if selected_branch == "high_risk":
+
+        if route != "HIGH_RISK" or not need_human:
+            raise RuntimeError("高风险分支状态异常")
+
+        return "HANDED_OFF"
+
+    # 普通业务路径
+    expected_routes = {
+        "knowledge": "KNOWLEDGE",
+        "business": "BUSINESS",
+        "diagnosis": "DIAGNOSIS",
+    }
+
+    if selected_branch in expected_routes:
+
+        if route != expected_routes[selected_branch]:
+            raise RuntimeError("业务分支与路由结果不一致")
+
+        if need_human:
+            raise RuntimeError(
+                "普通业务分支存在未处理的人工交接要求"
+            )
+
+        return "COMPLETED"
+
+    raise RuntimeError(
+        f"无法识别的业务分支：{selected_branch}"
+    )
+
+
+# ============================================================
+# 4. Agent 任务执行入口
+# ============================================================
+
+
 async def execute_agent_run_service(
     db: AsyncSession,
     workspace_id: int,
@@ -30,16 +250,15 @@ async def execute_agent_run_service(
     """
     执行 Agent 任务。
 
-    1. 查询并校验 AgentRun。
-    2. 获取当前工单及触发消息。
-    3. 构建 LangGraph 输入状态。
-    4. 执行 LangGraph 工作流。
-    5. 更新任务状态及执行结果。
+    第一阶段：获取并锁定任务。
+    第二阶段：执行 LangGraph 工作流。
+    第三阶段：保存工作流执行结果。
+    异常阶段：记录失败状态及已完成的执行轨迹。
     """
 
-    # ==========================================
+    # ========================================================
     # 第一阶段：获取并锁定任务
-    # ==========================================
+    # ========================================================
 
     try:
 
@@ -64,7 +283,10 @@ async def execute_agent_run_service(
         )
 
         # 3. 校验工单归属
-        if ticket is None or ticket.requester_id != requester_id:
+        if (
+            ticket is None
+            or ticket.requester_id != requester_id
+        ):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="工单不存在",
@@ -94,7 +316,7 @@ async def execute_agent_run_service(
                 detail="触发消息不存在",
             )
 
-        # 6. 再次校验消息权限
+        # 6. 校验消息权限
         if (
             message.sender_id != requester_id
             or message.sender_type != "CUSTOMER"
@@ -105,13 +327,13 @@ async def execute_agent_run_service(
                 detail="无权执行该消息对应的任务",
             )
 
-        # 7. 提取所需数据
+        # 7. 提取工作流所需数据
         thread_id = ticket.thread_id
         ticket_id = ticket.id
         message_id = message.id
         query = message.body
 
-        # 8. 标记任务已经被领取执行
+        # 8. 标记任务已被领取
         await update_agent_run_status(
             db=db,
             agent_run=agent_run,
@@ -119,85 +341,127 @@ async def execute_agent_run_service(
             current_node="load_context",
         )
 
-        # 提交事务，释放数据库行锁
+        # 提交事务并释放数据库行锁
         await db.commit()
 
     except Exception:
         await db.rollback()
         raise
 
-    # ==========================================
+    # ========================================================
     # 第二阶段：执行 LangGraph 工作流
-    # ==========================================
+    # ========================================================
 
-    start_time = time.perf_counter()
+    start_time = perf_counter()
+
+    # 独立保存执行轨迹，发生异常时仍可读取
+    trace: list[dict] = []
+
+    failure_stage = "agent_graph"
 
     try:
 
-        # 9. 构建 LangGraph 线程配置
-        config = {
+        # 9. 构建 LangGraph 会话配置
+        config: RunnableConfig = {
             "configurable": {
                 "thread_id": thread_id,
             }
         }
 
-        # 10. 构建当前任务输入状态
+        # 10. 构建当前 AgentRun 输入状态
         input_state: AgentState = {
+            # 基础身份信息
             "workspace_id": workspace_id,
             "ticket_id": ticket_id,
             "run_id": run_id,
             "requester_id": requester_id,
             "message_id": message_id,
+
+            # 当前用户输入
             "query": query,
 
-            # 初始化当前任务的执行预算
+            # 初始化执行预算
             "remaining_clarifications": 2,
-            "remaining_rewrites": 2,
+            "remaining_rewrites": 1,
             "remaining_tool_calls": 5,
 
-            # 重置上一任务的输出信息
+            # 初始化意图分析状态
+            "issue_summary": None,
+            "category": None,
+            "priority": None,
+            "suggested_route": None,
+            "suggested_route_reason": None,
+            "secondary_intents": [],
+            "analysis_failed": False,
+
+            # 初始化当前任务路由状态
             "route": None,
+            "route_reason": None,
+            "risk_run_id": run_id,
+            "risk_flags": [],
+            "selected_branch": None,
+            "need_human": False,
+            "handoff_reason": None,
+
+            # 重置当前任务输出
             "answer": None,
             "citations": [],
-            "need_human": False,
         }
 
-        # 11. 创建工作流
+        # 11. 创建工作流并执行
         async with get_agent_graph() as graph:
 
-            # 获取已有的 Checkpoint
+            # 获取已有 Checkpoint
             snapshot = await graph.aget_state(config)
 
-            # 校验历史状态与当前工单的归属
+            # 校验历史会话归属
             if snapshot.values:
 
                 previous_state = snapshot.values
 
                 if (
-                    previous_state.get("workspace_id") != workspace_id
-                    or previous_state.get("ticket_id") != ticket_id
-                    or previous_state.get("requester_id") != requester_id
+                    previous_state.get("workspace_id")
+                    != workspace_id
+
+                    or previous_state.get("ticket_id")
+                    != ticket_id
+
+                    or previous_state.get("requester_id")
+                    != requester_id
                 ):
                     raise RuntimeError(
                         "Checkpoint 与当前工单归属不一致"
                     )
 
-            # 执行 LangGraph
-            result = await graph.ainvoke(
-                input_state,
+            # 执行工作流并动态记录节点轨迹
+            result = await _execute_graph_with_trace(
+                graph=graph,
+                input_state=input_state,
                 config=config,
+                trace=trace,
             )
 
-        # 12. 计算实际执行时间
+        # 12. 计算工作流耗时
         elapsed_ms = int(
-            (time.perf_counter() - start_time) * 1000
+            (perf_counter() - start_time) * 1000
         )
 
-        # ==========================================
-        # 第三阶段：保存执行结果
-        # ==========================================
+        # 13. 解析任务最终状态
+        final_status = _resolve_run_status(result)
 
-        # 13. 重新查询并锁定任务
+        # 14. 获取最后实际执行的节点
+        final_node = trace[-1]["node"]
+
+        # 15. 获取最终业务路由
+        final_route = result.get("route")
+
+        # ====================================================
+        # 第三阶段：保存执行结果
+        # ====================================================
+
+        failure_stage = "persist_result"
+
+        # 16. 重新查询并锁定任务
         agent_run = await get_agent_run_for_update(
             db=db,
             workspace_id=workspace_id,
@@ -207,84 +471,81 @@ async def execute_agent_run_service(
         if agent_run is None:
             raise RuntimeError("Agent 任务记录不存在")
 
+        # 17. 防止其他请求修改当前任务
         if (
             agent_run.status != "RUNNING"
             or agent_run.current_node != "load_context"
         ):
             raise RuntimeError("Agent 任务状态已发生变化")
 
-        # 14. 保存结构化分析结果
-        agent_run.analysis = {
-            "error_code": result.get("error_code"),
-            "error_code_history": result.get(
-                "error_code_history", []
-            ),
-            "impact_scope": result.get("impact_scope"),
-            "attempted_steps": result.get(
-                "attempted_steps", []
-            ),
-            "missing_fields": result.get(
-                "missing_fields", []
-            ),
-            "summary": result.get("summary", ""),
-        }
+        # 18. 保存最终业务路由
+        agent_run.route = final_route
 
-        # 15. 保存执行轨迹
-        agent_run.trace = [
-            {
-                "node": "load_context",
-                "status": "COMPLETED",
-            },
-            {
-                "node": "update_known_info",
-                "status": "COMPLETED",
-            },
-            {
-                "node": "summarize_history",
-                "status": "COMPLETED",
-            },
-        ]
+        # 19. 保存结构化分析结果
+        agent_run.analysis = _build_run_analysis(
+            result
+        )
 
-        # 16. 累计实际运行时间
+        # 20. 保存实际执行轨迹
+        agent_run.trace = trace
+
+        # 21. 累计实际执行时间
         agent_run.active_ms += elapsed_ms
 
-        # 17. 更新任务状态
+        total_active_ms = agent_run.active_ms
+
+        # 22. 更新任务状态
         await update_agent_run_status(
             db=db,
             agent_run=agent_run,
-            status="COMPLETED",
-            current_node="summarize_history",
+            status=final_status,
+            current_node=final_node,
             finished_at=datetime.now(
                 timezone.utc
             ).replace(tzinfo=None),
         )
 
-        # 18. 提交执行结果
+        # 23. 提交事务
         await db.commit()
 
         logger.info(
-            "AgentRun 执行完成，run_id=%s，elapsed_ms=%s",
+            "AgentRun 执行完成，"
+            "run_id=%s，route=%s，status=%s，"
+            "current_node=%s，elapsed_ms=%s",
             run_id,
+            final_route,
+            final_status,
+            final_node,
             elapsed_ms,
         )
 
+        # 24. 返回任务执行结果
         return {
             "run_id": run_id,
             "ticket_id": ticket_id,
-            "status": "COMPLETED",
-            "active_ms": elapsed_ms,
+            "status": final_status,
+            "route": final_route,
+            "current_node": final_node,
+            "active_ms": total_active_ms,
+            "need_human": result.get(
+                "need_human", False
+            ),
         }
+
+    # ========================================================
+    # 第四阶段：异常处理
+    # ========================================================
 
     except Exception:
 
-        # 回滚当前未完成的数据库事务
+        # 回滚未完成事务
         await db.rollback()
 
         elapsed_ms = int(
-            (time.perf_counter() - start_time) * 1000
+            (perf_counter() - start_time) * 1000
         )
 
-        # 独立事务记录失败状态
+        # 使用独立事务记录失败状态
         try:
 
             agent_run = await get_agent_run_for_update(
@@ -301,19 +562,21 @@ async def execute_agent_run_service(
 
                 agent_run.active_ms += elapsed_ms
 
+                # 保留失败前已经完成的节点
                 agent_run.trace = [
+                    *trace,
                     {
-                        "node": "agent_graph",
+                        "node": failure_stage,
                         "status": "FAILED",
                         "elapsed_ms": elapsed_ms,
-                    }
+                    },
                 ]
 
                 await update_agent_run_status(
                     db=db,
                     agent_run=agent_run,
                     status="FAILED",
-                    current_node="agent_graph",
+                    current_node=failure_stage,
                     finished_at=datetime.now(
                         timezone.utc
                     ).replace(tzinfo=None),
@@ -322,6 +585,7 @@ async def execute_agent_run_service(
             await db.commit()
 
         except Exception:
+
             await db.rollback()
 
             logger.exception(

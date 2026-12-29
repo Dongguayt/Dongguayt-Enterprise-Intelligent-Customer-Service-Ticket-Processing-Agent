@@ -10,6 +10,21 @@ from services.llm_service import LLMService
 
 from agents.state import AgentState
 
+from schemas.agent_analysis import (
+    AgentAnalysis,
+    RiskFlag,
+)
+
+from services.agent_analysis_service import (
+    AgentAnalysisService,
+    AgentAnalysisError,
+)
+
+from services.agent_routing_service import (
+    AgentRoutingService,
+    RoutingDecision,
+)
+
 
 # 错误码匹配规则
 ERROR_CODE_PATTERN = re.compile(
@@ -360,4 +375,311 @@ async def summarize_history(state: AgentState) -> dict:
     return {
         "summary": new_summary,
         "messages": remove_messages,
+    }
+
+# ============================================================
+# 意图识别与智能路由
+# ============================================================
+def _build_decision_update(
+    decision: RoutingDecision,
+) -> dict:
+    """将路由决策转换为 AgentState 更新数据"""
+
+    return {
+        "route": (
+            decision.route.value
+            if decision.route is not None
+            else None
+        ),
+        "route_reason": decision.route_reason,
+        "need_human": decision.need_human,
+        "handoff_reason": decision.handoff_reason,
+        "risk_flags": [
+            flag.value for flag in decision.risk_flags
+        ],
+    }
+
+
+def precheck_risk(state: AgentState) -> dict:
+    """
+    风险预检查节点。
+
+    区分新任务和同一任务的继续执行。
+    在调用大模型之前检查明确的人工交接信号。
+    """
+
+    query = state["query"]
+    run_id = state["run_id"]
+
+    # 判断是否为新的 AgentRun
+    is_new_run = state.get("risk_run_id") != run_id
+
+    if is_new_run:
+        previous_flags = set()
+    else:
+        previous_flags = set(
+            state.get("risk_flags", [])
+        )
+
+    # 初始化本轮分析与路由状态
+    updates = {
+        "risk_run_id": run_id,
+        "risk_flags": sorted(previous_flags),
+        "issue_summary": None,
+        "category": None,
+        "priority": None,
+        "suggested_route": None,
+        "suggested_route_reason": None,
+        "secondary_intents": [],
+        "analysis_failed": False,
+        "route": None,
+        "route_reason": None,
+        "need_human": False,
+        "handoff_reason": None,
+        "selected_branch": None,
+        "answer": None,
+        "citations": [],
+    }
+
+    # 同一任务已存在强制交接风险
+    previous_risks = {
+        RiskFlag(flag) for flag in previous_flags
+    }
+
+    if previous_risks & AgentRoutingService.HANDOFF_RISK_FLAGS:
+        decision = AgentRoutingService.decide(
+            query=query,
+            analysis=None,
+            previous_risk_flags=list(previous_risks),
+        )
+
+        updates.update(
+            _build_decision_update(decision)
+        )
+
+        return updates
+
+    # 检测当前输入中的风险
+    decision = AgentRoutingService.precheck(query)
+
+    if decision is None:
+        return updates
+
+    updates.update(
+        _build_decision_update(decision)
+    )
+
+    updates["risk_flags"] = sorted(
+        previous_flags | set(updates["risk_flags"])
+    )
+
+    return updates
+
+
+async def analyze_intent(state: AgentState) -> dict:
+    """
+    意图识别节点。
+
+    根据当前问题、历史对话和已知业务信息，
+    调用大模型生成结构化工单分析结果。
+    """
+
+    query = state["query"]
+
+    # 当前消息已经由 load_context 写入 messages
+    current_message_id = f"message_{state['message_id']}"
+
+    # 排除当前消息，避免重复传入大模型
+    history_messages = [
+        message
+        for message in state.get("messages", [])
+        if message.id != current_message_id
+    ]
+
+    analysis_service = AgentAnalysisService()
+
+    try:
+        analysis = await analysis_service.analyze(
+            query=query,
+            history_summary=state.get("summary", ""),
+            history_messages=history_messages,
+            error_code=state.get("error_code"),
+            impact_scope=state.get("impact_scope"),
+            attempted_steps=state.get(
+                "attempted_steps", []
+            ),
+        )
+
+    except AgentAnalysisError:
+        return {
+            "analysis_failed": True,
+            "issue_summary": None,
+            "category": None,
+            "priority": None,
+            "suggested_route": None,
+            "suggested_route_reason": None,
+            "secondary_intents": [],
+        }
+
+    finally:
+        await analysis_service.close()
+
+    # 合并当前任务已经识别的风险信号
+    previous_flags = set(
+        state.get("risk_flags", [])
+    )
+
+    model_flags = {
+        flag.value for flag in analysis.risk_flags
+    }
+
+    risk_flags = sorted(
+        previous_flags | model_flags
+    )
+
+    return {
+        "analysis_failed": False,
+
+        # 工单分析结果
+        "issue_summary": analysis.summary,
+        "category": analysis.category.value,
+        "priority": analysis.priority.value,
+
+        # 大模型建议的路径
+        "suggested_route": analysis.route.value,
+        "suggested_route_reason": analysis.route_reason,
+
+        # 补充业务信息
+        "impact_scope": (
+            analysis.impact_scope
+            or state.get("impact_scope")
+        ),
+        "missing_fields": analysis.missing_fields,
+        "secondary_intents": analysis.secondary_intents,
+
+        # 累计风险标记
+        "risk_flags": risk_flags,
+    }
+
+
+def decide_route(state: AgentState) -> dict:
+    """
+    最终路由决策节点。
+
+    结合大模型分析结果、当前用户输入及历史风险，
+    由服务端规则确定最终处理路径。
+    """
+
+    query = state["query"]
+
+    previous_risk_flags = [
+        RiskFlag(flag)
+        for flag in state.get("risk_flags", [])
+    ]
+
+    # 模型分析失败时，交由路由服务进行兜底处理
+    if state.get("analysis_failed", False):
+        analysis = None
+
+    else:
+        # 从 AgentState 中恢复结构化分析对象
+        analysis = AgentAnalysis.model_validate(
+            {
+                "summary": state["issue_summary"],
+                "category": state["category"],
+                "priority": state["priority"],
+                "route": state["suggested_route"],
+                "route_reason": state[
+                    "suggested_route_reason"
+                ],
+                "impact_scope": state.get("impact_scope"),
+                "error_code": state.get("error_code"),
+                "missing_fields": state.get(
+                    "missing_fields", []
+                ),
+                "secondary_intents": state.get(
+                    "secondary_intents", []
+                ),
+                "risk_flags": state.get("risk_flags", []),
+            }
+        )
+
+    decision = AgentRoutingService.decide(
+        query=query,
+        analysis=analysis,
+        previous_risk_flags=previous_risk_flags,
+    )
+
+    return _build_decision_update(decision)
+
+# ============================================================
+# 业务分支节点
+# ============================================================
+
+
+def knowledge_node(state: AgentState) -> dict:
+    """
+    知识问答分支。
+
+    后续接入 RAGService。
+    """
+
+    return {
+        "selected_branch": "knowledge",
+    }
+
+
+def business_node(state: AgentState) -> dict:
+    """
+    业务查询分支。
+
+    后续接入订单、订阅、套餐等只读业务工具。
+    """
+
+    return {
+        "selected_branch": "business",
+    }
+
+
+def diagnosis_node(state: AgentState) -> dict:
+    """
+    故障诊断分支。
+
+    后续接入故障诊断子图。
+    """
+
+    return {
+        "selected_branch": "diagnosis",
+    }
+
+
+def high_risk_node(state: AgentState) -> dict:
+    """
+    高风险业务分支。
+
+    后续接入审批流程。
+    当前阶段禁止执行任何实际写操作。
+    """
+
+    return {
+        "selected_branch": "high_risk",
+        "need_human": True,
+    }
+
+
+def handoff_node(state: AgentState) -> dict:
+    """
+    人工交接分支。
+
+    后续接入人工客服队列及交接记录。
+    """
+
+    return {
+        "selected_branch": "handoff",
+        "need_human": True,
+        "route": None,
+        "handoff_reason": (
+            state.get("handoff_reason")
+            or "无法确定安全可靠的自动处理路径"
+        ),
     }

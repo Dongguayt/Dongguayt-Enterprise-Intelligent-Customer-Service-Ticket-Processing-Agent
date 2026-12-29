@@ -5,63 +5,89 @@ from langgraph.graph.message import add_messages
 
 
 class AgentState(TypedDict, total=False):
-    """ServicePilot Agent 工作流共享状态"""
+    """智能客服 Agent 工作流状态"""
 
-    # ==========================================
-    # 1. 当前任务的基础信息
-    # ==========================================
+    # ==================== 基础身份信息 ====================
 
-    # 企业 ID
     workspace_id: int
-
-    # 当前工单 ID
     ticket_id: int
-
-    # 当前 Agent 任务 ID
     run_id: int
-
-    # 当前工单提交人的企业成员 ID
     requester_id: int
-
-    # 当前输入消息 ID
     message_id: int
 
-    # ==========================================
-    # 2. 对话记忆
-    # ==========================================
+    # ==================== 对话记忆 ====================
 
-    # 对话消息历史
     messages: Annotated[list[AnyMessage], add_messages]
 
-    # 当前用户问题
+    # 当前用户输入
     query: str
 
-    # 历史对话摘要
+    # 历史对话压缩摘要
     summary: str
 
-    # ==========================================
-    # 3. 已知业务信息
-    # ==========================================
+    # ==================== 已知业务信息 ====================
 
-    # 当前错误码
+    # 当前有效错误码
     error_code: str | None
 
-    # 错误码修订记录
+    # 错误码修订历史
     error_code_history: list[str]
 
-    # 问题影响范围
+    # 故障影响范围
     impact_scope: str | None
 
-    # 用户已经尝试过的解决步骤
+    # 已尝试的解决方案
     attempted_steps: list[str]
 
-    # 当前仍然缺失的信息
+    # 尚需补充的信息
     missing_fields: list[str]
 
-    # ==========================================
-    # 4. 任务路由
-    # ==========================================
+    # ==================== 意图分析 ====================
 
+    # 当前工单问题摘要
+    issue_summary: str | None
+
+    # 候选业务类别
+    category: Literal[
+        "ACCOUNT_LOGIN",
+        "ACCOUNT_ACCESS",
+        "DATA_IMPORT",
+        "API_INTEGRATION",
+        "WEBHOOK",
+        "BILLING",
+        "SECURITY_INCIDENT",
+        "SERVICE_AVAILABILITY",
+        "GENERAL",
+    ] | None
+
+    # 候选优先级
+    priority: Literal[
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+    ] | None
+
+    # 大模型建议的处理路径
+    suggested_route: Literal[
+        "KNOWLEDGE",
+        "BUSINESS",
+        "DIAGNOSIS",
+        "HIGH_RISK",
+    ] | None
+
+    # 大模型建议该路径的原因
+    suggested_route_reason: str | None
+
+    # 次要诉求
+    secondary_intents: list[str]
+
+    # 模型分析是否失败
+    analysis_failed: bool
+
+    # ==================== 最终路由决策 ====================
+
+    # 服务端最终确定的处理路径
     route: Literal[
         "KNOWLEDGE",
         "BUSINESS",
@@ -69,9 +95,25 @@ class AgentState(TypedDict, total=False):
         "HIGH_RISK",
     ] | None
 
-    # ==========================================
-    # 5. 执行预算
-    # ==========================================
+    # 最终路由决策依据
+    route_reason: str | None
+
+    # 当前任务累计识别出的风险信号
+    risk_flags: list[str]
+
+    # 是否需要人工参与
+    need_human: bool
+
+    # 直接人工交接原因
+    handoff_reason: str | None
+
+    # 实际进入的分支节点
+    selected_branch: str | None
+
+    # 当前风险标记所属的任务
+    risk_run_id: int
+
+    # ==================== 执行预算 ====================
 
     # 剩余追问次数
     remaining_clarifications: int
@@ -82,15 +124,10 @@ class AgentState(TypedDict, total=False):
     # 剩余工具调用次数
     remaining_tool_calls: int
 
-    # ==========================================
-    # 6. 执行结果
-    # ==========================================
+    # ==================== 最终输出 ====================
 
-    # 当前任务生成的回答
+    # Agent 生成的回答
     answer: str | None
 
-    # 最终使用的知识引用
+    # 知识引用来源
     citations: list[dict]
-
-    # 是否需要转人工
-    need_human: bool
