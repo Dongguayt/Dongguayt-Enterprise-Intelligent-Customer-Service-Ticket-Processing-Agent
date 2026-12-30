@@ -152,25 +152,21 @@ class RAGService:
             "need_human": True,
         }
 
-    async def ask(
-        self,
-        query: str,
-        workspace_id: int = 0,
-        visibility: str = "CUSTOMER",
+    async def retrieve_context(
+            self,
+            query: str,
+            workspace_id: int = 0,
+            visibility: str = "CUSTOMER",
     ) -> dict:
         """
-        执行完整的 RAG 问答流程。
+        执行知识检索、重排序及上下文构建。
 
-        Args:
-            query: 用户问题
-            workspace_id: 知识库所属工作空间
-            visibility: 用户知识访问范围
+        不调用生成式大模型，不生成最终答案。
 
         Returns:
-            answer: 大模型生成的回答
-            citations: 实际使用的知识来源
-            status: 回答状态
-            need_human: 是否建议转人工
+            context: 构建后的知识上下文
+            citations: 可用的引用信息
+            has_evidence: 是否存在可用知识片段
         """
 
         # 1. 参数校验
@@ -204,18 +200,48 @@ class RAGService:
             max_chars=6000,
         )
 
+        return context_result
+
+    async def generate_answer(
+            self,
+            query: str,
+            *,
+            context_result: dict,
+    ) -> dict:
+        """
+        使用已构建的上下文生成答案并校验引用。
+
+        不重复执行知识检索。
+
+        Args:
+            query: 用户原始问题
+            context_result: ContextService 构建的上下文结果
+
+        Returns:
+            answer: 最终回答
+            citations: 实际使用的引用
+            status: 回答状态
+            need_human: 是否建议人工处理
+        """
+
+        # 1. 参数校验
+        if not query or not query.strip():
+            raise ValueError("用户问题不能为空")
+
+        query = query.strip()
+
         context = context_result["context"]
         citations = context_result["citations"]
         has_evidence = context_result["has_evidence"]
 
-        # 4. 没有可用知识时，直接返回
+        # 2. 没有可用知识时直接返回
         if not has_evidence:
             return self._fallback_response(
                 answer=self.INSUFFICIENT_ANSWER,
                 status="NO_EVIDENCE",
             )
 
-        # 5. 构建 Prompt
+        # 3. 构建 Prompt
         user_prompt = self._build_user_prompt(
             query=query,
             context=context,
@@ -232,28 +258,28 @@ class RAGService:
             },
         ]
 
-        # 6. 调用大语言模型
+        # 4. 调用大语言模型
         answer = await self.llm_service.chat(
             messages=messages,
             temperature=0.2,
             max_tokens=1024,
         )
 
-        # 7. 判断知识是否充分
+        # 5. 判断知识是否充分
         if answer.strip() == "INSUFFICIENT_EVIDENCE":
             return self._fallback_response(
                 answer=self.INSUFFICIENT_ANSWER,
                 status="INSUFFICIENT_EVIDENCE",
             )
 
-        # 8. 判断知识是否存在冲突
+        # 6. 判断知识是否存在冲突
         if answer.strip() == "CONFLICTING_EVIDENCE":
             return self._fallback_response(
                 answer=self.CONFLICT_ANSWER,
                 status="CONFLICTING_EVIDENCE",
             )
 
-        # 9. 提取并校验引用
+        # 7. 提取并校验引用
         try:
             used_citations = self._extract_citations(
                 answer=answer,
@@ -266,20 +292,39 @@ class RAGService:
                 status="INVALID_CITATION",
             )
 
-        # 10. 回答没有任何引用
+        # 8. 回答没有任何引用
         if not used_citations:
             return self._fallback_response(
                 answer=self.INSUFFICIENT_ANSWER,
                 status="MISSING_CITATION",
             )
 
-        # 11. 返回最终结果
+        # 9. 返回最终结果
         return {
             "answer": answer,
             "citations": used_citations,
             "status": "SUCCESS",
             "need_human": False,
         }
+
+    async def ask(
+            self,
+            query: str,
+            workspace_id: int = 0,
+            visibility: str = "CUSTOMER",
+    ) -> dict:
+        """保留 Day10 的独立问答入口。"""
+
+        context_result = await self.retrieve_context(
+            query=query,
+            workspace_id=workspace_id,
+            visibility=visibility,
+        )
+
+        return await self.generate_answer(
+            query,
+            context_result=context_result,
+        )
 
     async def close(self):
         """释放客户端资源"""

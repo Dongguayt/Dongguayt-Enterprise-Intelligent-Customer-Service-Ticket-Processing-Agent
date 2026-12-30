@@ -180,6 +180,32 @@ def _build_run_analysis(result: dict) -> dict:
         "remaining_tool_calls": result.get(
             "remaining_tool_calls"
         ),
+        # ==================== 知识问答 ====================
+
+        "knowledge_outcome": result.get(
+            "knowledge_outcome"
+        ),
+
+        "clarification_question": result.get(
+            "clarification_question"
+        ),
+
+        "evidence_status": result.get(
+            "evidence_status"
+        ),
+
+        "assessment_reason": result.get(
+            "assessment_reason"
+        ),
+
+        "retrieval_history": result.get(
+            "retrieval_history", []
+        ),
+
+        # 当前阶段作为内部 AI 建议保存
+        "answer": result.get(
+            "answer"
+        ),
     }
 
 
@@ -192,29 +218,89 @@ def _resolve_run_status(result: dict) -> str:
     """根据实际执行分支确定任务状态"""
 
     selected_branch = result.get("selected_branch")
+
     route = result.get("route")
+
     need_human = result.get("need_human", False)
 
-    # 直接人工交接
+    # ========================================================
+    # 1. 直接人工交接
+    # ========================================================
+
     if selected_branch == "handoff":
 
         if route is not None or not need_human:
-            raise RuntimeError("人工交接分支状态异常")
+
+            raise RuntimeError(
+                "人工交接分支状态异常"
+            )
 
         return "HANDED_OFF"
 
-    # 高风险操作
-    # 后续接入审批机制后改为 WAITING_REVIEW
+    # ========================================================
+    # 2. 高风险操作
+    # ========================================================
+
     if selected_branch == "high_risk":
 
         if route != "HIGH_RISK" or not need_human:
-            raise RuntimeError("高风险分支状态异常")
 
+            raise RuntimeError(
+                "高风险分支状态异常"
+            )
+
+        # 后续接入审批机制后改为 WAITING_REVIEW
         return "HANDED_OFF"
 
-    # 普通业务路径
+    # ========================================================
+    # 3. 知识问答分支
+    # ========================================================
+
+    if selected_branch == "knowledge":
+
+        outcome = result.get("knowledge_outcome")
+
+        if route != "KNOWLEDGE":
+
+            raise RuntimeError(
+                "知识分支路由不一致"
+            )
+
+        # 3.1 知识问答需要转人工
+        if (
+            outcome == "HANDOFF"
+            and need_human
+            and result.get("handoff_reason")
+        ):
+            return "HANDED_OFF"
+
+        if not need_human:
+
+            # 3.2 已生成有效回答
+            if (
+                outcome == "ANSWERED"
+                and result.get("answer")
+                and result.get("citations")
+            ):
+                return "COMPLETED"
+
+            # 3.3 已生成追问问题
+            # Day16 接入 interrupt / resume 后再调整
+            if (
+                outcome == "NEED_CLARIFICATION"
+                and result.get("clarification_question")
+            ):
+                return "COMPLETED"
+
+        raise RuntimeError(
+            "知识分支结果不完整或状态矛盾"
+        )
+
+    # ========================================================
+    # 4. 其他普通业务路径
+    # ========================================================
+
     expected_routes = {
-        "knowledge": "KNOWLEDGE",
         "business": "BUSINESS",
         "diagnosis": "DIAGNOSIS",
     }
@@ -222,9 +308,13 @@ def _resolve_run_status(result: dict) -> str:
     if selected_branch in expected_routes:
 
         if route != expected_routes[selected_branch]:
-            raise RuntimeError("业务分支与路由结果不一致")
+
+            raise RuntimeError(
+                "业务分支与路由结果不一致"
+            )
 
         if need_human:
+
             raise RuntimeError(
                 "普通业务分支存在未处理的人工交接要求"
             )
@@ -486,15 +576,26 @@ async def execute_agent_run_service(
             result
         )
 
-        # 20. 保存实际执行轨迹
+        # 20. 保存知识问答引用
+        agent_run.evidence = (
+            {
+                "citations": result.get(
+                    "citations", []
+                ),
+            }
+            if result.get("selected_branch") == "knowledge"
+            else None
+        )
+
+        # 21. 保存实际执行轨迹
         agent_run.trace = trace
 
-        # 21. 累计实际执行时间
+        # 22. 累计实际执行时间
         agent_run.active_ms += elapsed_ms
 
         total_active_ms = agent_run.active_ms
 
-        # 22. 更新任务状态
+        # 23. 更新任务状态
         await update_agent_run_status(
             db=db,
             agent_run=agent_run,
@@ -505,7 +606,7 @@ async def execute_agent_run_service(
             ).replace(tzinfo=None),
         )
 
-        # 23. 提交事务
+        # 24. 提交事务
         await db.commit()
 
         logger.info(
@@ -519,7 +620,7 @@ async def execute_agent_run_service(
             elapsed_ms,
         )
 
-        # 24. 返回任务执行结果
+        # 25. 返回任务执行结果
         return {
             "run_id": run_id,
             "ticket_id": ticket_id,

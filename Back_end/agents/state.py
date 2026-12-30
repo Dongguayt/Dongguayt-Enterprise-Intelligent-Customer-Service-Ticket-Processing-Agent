@@ -124,6 +124,27 @@ class AgentState(TypedDict, total=False):
     # 剩余工具调用次数
     remaining_tool_calls: int
 
+    # ==================== 知识问答结果 ====================
+
+    # 知识问答子图最终业务结果
+    knowledge_outcome: Literal[
+        "ANSWERED",
+        "NEED_CLARIFICATION",
+        "HANDOFF",
+    ] | None
+
+    # 需要向客户提出的问题
+    clarification_question: str | None
+
+    # 最终证据评估状态
+    evidence_status: str | None
+
+    # 证据评估依据
+    assessment_reason: str | None
+
+    # 知识检索历史
+    retrieval_history: list[dict]
+
     # ==================== 最终输出 ====================
 
     # Agent 生成的回答

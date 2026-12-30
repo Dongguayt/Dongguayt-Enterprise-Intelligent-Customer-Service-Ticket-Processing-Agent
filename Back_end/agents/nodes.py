@@ -25,6 +25,12 @@ from services.agent_routing_service import (
     RoutingDecision,
 )
 
+from agents.knowledge_graph import build_knowledge_graph
+from agents.knowledge_state import KnowledgeState
+
+from scripts.parse_knowledge_base import load_manifest
+
+from services.rag_service import RAGService
 
 # 错误码匹配规则
 ERROR_CODE_PATTERN = re.compile(
@@ -439,6 +445,12 @@ def precheck_risk(state: AgentState) -> dict:
         "selected_branch": None,
         "answer": None,
         "citations": [],
+        # 清理上一轮知识问答结果
+        "knowledge_outcome": None,
+        "clarification_question": None,
+        "evidence_status": None,
+        "assessment_reason": None,
+        "retrieval_history": [],
     }
 
     # 同一任务已存在强制交接风险
@@ -617,15 +629,154 @@ def decide_route(state: AgentState) -> dict:
 # ============================================================
 
 
-def knowledge_node(state: AgentState) -> dict:
+async def knowledge_node(
+    state: AgentState,
+) -> dict:
     """
-    知识问答分支。
+    知识问答业务分支。
 
-    后续接入 RAGService。
+    1. 加载当前有效知识版本。
+    2. 将 AgentState 转换为 KnowledgeState。
+    3. 执行知识问答子图。
+    4. 将必要结果返回主图。
     """
+
+    # ========================================================
+    # 1. 加载知识库有效版本
+    # ========================================================
+
+    rows = load_manifest()
+
+    versions = {
+        r["doc_id"].strip(): r["version"].strip()
+        for r in rows
+    }
+
+    if (
+        not versions
+        or len(versions) != len(rows)
+        or not all(versions)
+        or not all(versions.values())
+    ):
+        raise ValueError("知识库文档清单无效")
+
+    # ========================================================
+    # 2. 从主图构建子图初始状态
+    # ========================================================
+
+    initial: KnowledgeState = {
+
+        # 用户问题
+        "original_query": state["query"],
+        "retrieval_query": state["query"],
+
+        # 平台公共知识库
+        "knowledge_workspace_id": 0,
+
+        # 当前 Agent 入口为客户自助问答
+        "visibility": "CUSTOMER",
+
+        # 保留已知业务信息
+        "error_code": state.get("error_code"),
+
+        # 保留风险标记
+        "risk_flags": list(
+            state.get("risk_flags", [])
+        ),
+
+        # 继承当前 AgentRun 的执行预算
+        "remaining_rewrites": (
+            state["remaining_rewrites"]
+        ),
+
+        "remaining_clarifications": (
+            state["remaining_clarifications"]
+        ),
+    }
+
+    # ========================================================
+    # 3. 初始化 RAG 服务
+    # ========================================================
+
+    rag = RAGService(
+        active_versions=versions,
+    )
+
+    try:
+
+        # 4. 构建知识问答子图
+        graph = build_knowledge_graph(rag)
+
+        # 5. 执行知识问答子图
+        result = await graph.ainvoke(initial)
+
+    finally:
+
+        # 6. 释放客户端资源
+        await rag.close()
+
+    # ========================================================
+    # 7. 获取最终知识问答结果
+    # ========================================================
+
+    outcome = result["knowledge_outcome"]
+
+    # ========================================================
+    # 8. 将必要业务结果返回 AgentState
+    # ========================================================
 
     return {
+        # 当前实际执行的主图分支
         "selected_branch": "knowledge",
+
+        # 子图最终业务结果
+        "knowledge_outcome": outcome,
+
+        # 人工交接
+        "need_human": outcome == "HANDOFF",
+
+        "handoff_reason": result.get(
+            "handoff_reason"
+        ),
+
+        # 最终回答及引用
+        "answer": result.get("answer"),
+
+        "citations": result.get(
+            "citations", []
+        ),
+
+        # 客户追问
+        "clarification_question": result.get(
+            "clarification_question"
+        ),
+
+        "missing_fields": result.get(
+            "missing_fields", []
+        ),
+
+        # 更新执行预算
+        "remaining_rewrites": result[
+            "remaining_rewrites"
+        ],
+
+        "remaining_clarifications": result[
+            "remaining_clarifications"
+        ],
+
+        # 证据评估结果
+        "evidence_status": result.get(
+            "evidence_status"
+        ),
+
+        "assessment_reason": result.get(
+            "assessment_reason"
+        ),
+
+        # 检索执行记录
+        "retrieval_history": result.get(
+            "retrieval_history", []
+        ),
     }
 
 
