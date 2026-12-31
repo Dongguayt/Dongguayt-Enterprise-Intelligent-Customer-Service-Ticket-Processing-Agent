@@ -13,6 +13,8 @@ class AgentState(TypedDict, total=False):
     ticket_id: int
     run_id: int
     requester_id: int
+    # 登录用户 ID
+    user_id: int
     message_id: int
 
     # ==================== 对话记忆 ====================
@@ -144,6 +146,27 @@ class AgentState(TypedDict, total=False):
 
     # 知识检索历史
     retrieval_history: list[dict]
+
+    # ========================================================
+    # BUSINESS 业务查询结果
+    # ========================================================
+
+    business_outcome: Literal[
+        "ANSWERED",
+        "PARTIAL",
+        "NEED_CLARIFICATION",
+        "FORBIDDEN",
+        "HANDOFF",
+    ] | None
+
+    # 工具执行记录
+    tool_history: list[dict]
+
+    # 结构化订阅查询结果
+    subscription_result: dict | None
+
+    # 剩余业务决策次数
+    remaining_llm_rounds: int
 
     # ==================== 最终输出 ====================
 

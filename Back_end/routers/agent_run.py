@@ -91,6 +91,7 @@ async def create_agent_run(
         db=db,
         workspace_id=workspace_id,
         requester_id=requester_id,
+        user_id=current_user.user.id,
         run_id=result.run_id,
     )
 

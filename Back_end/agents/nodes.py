@@ -32,6 +32,10 @@ from scripts.parse_knowledge_base import load_manifest
 
 from services.rag_service import RAGService
 
+from agents.business_graph import build_business_graph
+
+from services.chat_model_service import build_chat_model
+
 # 错误码匹配规则
 ERROR_CODE_PATTERN = re.compile(
     r"(?<![A-Za-z0-9_-])"
@@ -780,15 +784,177 @@ async def knowledge_node(
     }
 
 
-def business_node(state: AgentState) -> dict:
+async def business_node(
+    state: AgentState,
+) -> dict:
     """
-    业务查询分支。
+    BUSINESS 业务查询分支。
 
-    后续接入订单、订阅、套餐等只读业务工具。
+    1. 初始化知识库及工具依赖。
+    2. 构建 BUSINESS Agent 子图。
+    3. 执行多工具协同查询。
+    4. 将业务结果同步回主图。
     """
+
+    # ========================================================
+    # 1. 加载知识库有效版本
+    # ========================================================
+
+    rows = load_manifest()
+
+    versions = {
+        row["doc_id"].strip(): row["version"].strip()
+        for row in rows
+    }
+
+    if (
+        not versions
+        or len(versions) != len(rows)
+        or not all(versions)
+        or not all(versions.values())
+    ):
+
+        raise ValueError(
+            "知识库文档清单无效"
+        )
+
+    # ========================================================
+    # 2. 初始化 BUSINESS 子图状态
+    # ========================================================
+
+    initial = {
+        "original_query": state["query"],
+
+        # 真实登录用户身份
+        "user_id": state["user_id"],
+
+        "workspace_id": state["workspace_id"],
+
+        # 风险信息
+        "risk_flags": list(
+            state.get("risk_flags", [])
+        ),
+
+        "error_code": state.get("error_code"),
+
+        # 执行预算
+        "remaining_rewrites": state[
+            "remaining_rewrites"
+        ],
+
+        "remaining_clarifications": state[
+            "remaining_clarifications"
+        ],
+
+        "remaining_tool_calls": state[
+            "remaining_tool_calls"
+        ],
+
+        "remaining_llm_rounds": state[
+            "remaining_llm_rounds"
+        ],
+    }
+
+    # ========================================================
+    # 3. 初始化依赖
+    # ========================================================
+
+    llm = build_chat_model()
+
+    rag = RAGService(
+        active_versions=versions,
+    )
+
+    try:
+
+        # 构建知识问答子图
+        knowledge_graph = build_knowledge_graph(
+            rag
+        )
+
+        # 构建 BUSINESS 子图
+        business_graph = build_business_graph(
+            llm=llm,
+            knowledge_graph=knowledge_graph,
+        )
+
+        # 执行业务查询
+        result = await business_graph.ainvoke(
+            initial
+        )
+
+    finally:
+
+        await rag.close()
+
+    # ========================================================
+    # 4. 获取执行结果
+    # ========================================================
+
+    outcome = result["business_outcome"]
+
+    handoff_reason = result.get(
+        "handoff_reason"
+    )
+
+    need_human = bool(handoff_reason)
+
+    # ========================================================
+    # 5. 返回主图状态
+    # ========================================================
 
     return {
+
+        # 实际执行分支
         "selected_branch": "business",
+
+        # 最终业务状态
+        "business_outcome": outcome,
+
+        # 人工处理状态
+        "need_human": need_human,
+
+        "handoff_reason": handoff_reason,
+
+        # 最终回答
+        "answer": result.get("answer"),
+
+        # 知识库引用
+        "citations": result.get(
+            "citations", []
+        ),
+
+        # 补充问题
+        "clarification_question": result.get(
+            "clarification_question"
+        ),
+
+        # 结构化订阅结果
+        "subscription_result": result.get(
+            "subscription_result"
+        ),
+
+        # 工具执行轨迹
+        "tool_history": result.get(
+            "tool_history", []
+        ),
+
+        # 同步剩余执行预算
+        "remaining_tool_calls": result[
+            "remaining_tool_calls"
+        ],
+
+        "remaining_llm_rounds": result[
+            "remaining_llm_rounds"
+        ],
+
+        "remaining_rewrites": result[
+            "remaining_rewrites"
+        ],
+
+        "remaining_clarifications": result[
+            "remaining_clarifications"
+        ],
     }
 
 

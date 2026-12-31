@@ -202,6 +202,20 @@ def _build_run_analysis(result: dict) -> dict:
             "retrieval_history", []
         ),
 
+        # ==================== 业务查询 ====================
+
+        "business_outcome": result.get(
+            "business_outcome"
+        ),
+
+        "tool_history": result.get(
+            "tool_history", []
+        ),
+
+        "remaining_llm_rounds": result.get(
+            "remaining_llm_rounds"
+        ),
+
         # 当前阶段作为内部 AI 建议保存
         "answer": result.get(
             "answer"
@@ -300,8 +314,76 @@ def _resolve_run_status(result: dict) -> str:
     # 4. 其他普通业务路径
     # ========================================================
 
+    # ========================================================
+    # 4. BUSINESS 业务查询分支
+    # ========================================================
+
+    if selected_branch == "business":
+
+        outcome = result.get(
+            "business_outcome"
+        )
+
+        reason = result.get(
+            "handoff_reason"
+        )
+
+        # 校验路由一致性
+        if route != "BUSINESS":
+
+            raise RuntimeError(
+                "业务查询分支路由不一致"
+            )
+
+        # 校验人工处理状态
+        if bool(reason) != need_human:
+
+            raise RuntimeError(
+                "业务查询人工处理状态异常"
+            )
+
+        # 4.1 需要人工继续处理
+        if (
+            need_human
+            and outcome in (
+                "HANDOFF",
+                "PARTIAL",
+            )
+        ):
+
+            return "HANDED_OFF"
+
+        if not need_human:
+
+            # 4.2 等待用户补充信息
+            if (
+                outcome == "NEED_CLARIFICATION"
+                and result.get("clarification_question")
+            ):
+
+                return "COMPLETED"
+
+            # 4.3 正常完成业务处理
+            if (
+                outcome in (
+                    "ANSWERED",
+                    "PARTIAL",
+                    "FORBIDDEN",
+                )
+                and result.get("answer")
+            ):
+
+                return "COMPLETED"
+
+        raise RuntimeError(
+            "业务查询结果不完整或状态矛盾"
+        )
+
+    # ========================================================
+    # 5. 其他普通业务路径
+    # ========================================================
+
     expected_routes = {
-        "business": "BUSINESS",
         "diagnosis": "DIAGNOSIS",
     }
 
@@ -336,6 +418,7 @@ async def execute_agent_run_service(
     workspace_id: int,
     requester_id: int,
     run_id: int,
+    user_id: int,
 ) -> dict:
     """
     执行 Agent 任务。
@@ -465,6 +548,7 @@ async def execute_agent_run_service(
             "ticket_id": ticket_id,
             "run_id": run_id,
             "requester_id": requester_id,
+            "user_id": user_id,
             "message_id": message_id,
 
             # 当前用户输入
@@ -473,7 +557,8 @@ async def execute_agent_run_service(
             # 初始化执行预算
             "remaining_clarifications": 2,
             "remaining_rewrites": 1,
-            "remaining_tool_calls": 5,
+            "remaining_tool_calls": 3,
+            "remaining_llm_rounds": 4,
 
             # 初始化意图分析状态
             "issue_summary": None,
@@ -496,6 +581,18 @@ async def execute_agent_run_service(
             # 重置当前任务输出
             "answer": None,
             "citations": [],
+
+            # 重置知识问答结果
+            "knowledge_outcome": None,
+            "clarification_question": None,
+            "evidence_status": None,
+            "assessment_reason": None,
+            "retrieval_history": [],
+
+            # 重置业务查询结果
+            "business_outcome": None,
+            "subscription_result": None,
+            "tool_history": [],
         }
 
         # 11. 创建工作流并执行
@@ -577,13 +674,17 @@ async def execute_agent_run_service(
         )
 
         # 20. 保存知识问答引用
+        # 保存知识问答及业务查询产生的引用证据
         agent_run.evidence = (
             {
                 "citations": result.get(
                     "citations", []
                 ),
             }
-            if result.get("selected_branch") == "knowledge"
+            if result.get("selected_branch") in (
+                "knowledge",
+                "business",
+            )
             else None
         )
 
