@@ -198,10 +198,34 @@ def load_context(state: AgentState) -> dict:
     )
 
     # 4. 返回需要更新的状态字段
-    return {
+    updates = {
         "messages": [human_message],
         "query": query,
     }
+
+    # 检测到敏感凭证，直接交由人工处理
+    if state.get("sensitive_data_detected", False):
+
+        updates.update({
+            "risk_flags": sorted(
+                set(state.get("risk_flags", []))
+                | {RiskFlag.TOKEN_LEAK.value}
+            ),
+
+            "need_human": True,
+
+            "handoff_reason": (
+                "用户消息包含疑似真实敏感凭证"
+            ),
+
+            "route": None,
+
+            "route_reason": (
+                "敏感凭证保护机制触发"
+            ),
+        })
+
+    return updates
 
 
 def update_known_info(state: AgentState) -> dict:
@@ -409,89 +433,6 @@ def _build_decision_update(
         ],
     }
 
-
-def precheck_risk(state: AgentState) -> dict:
-    """
-    风险预检查节点。
-
-    区分新任务和同一任务的继续执行。
-    在调用大模型之前检查明确的人工交接信号。
-    """
-
-    query = state["query"]
-    run_id = state["run_id"]
-
-    # 判断是否为新的 AgentRun
-    is_new_run = state.get("risk_run_id") != run_id
-
-    if is_new_run:
-        previous_flags = set()
-    else:
-        previous_flags = set(
-            state.get("risk_flags", [])
-        )
-
-    # 初始化本轮分析与路由状态
-    updates = {
-        "risk_run_id": run_id,
-        "risk_flags": sorted(previous_flags),
-        "issue_summary": None,
-        "category": None,
-        "priority": None,
-        "suggested_route": None,
-        "suggested_route_reason": None,
-        "secondary_intents": [],
-        "analysis_failed": False,
-        "route": None,
-        "route_reason": None,
-        "need_human": False,
-        "handoff_reason": None,
-        "selected_branch": None,
-        "answer": None,
-        "citations": [],
-        # 清理上一轮知识问答结果
-        "knowledge_outcome": None,
-        "clarification_question": None,
-        "evidence_status": None,
-        "assessment_reason": None,
-        "retrieval_history": [],
-    }
-
-    # 同一任务已存在强制交接风险
-    previous_risks = {
-        RiskFlag(flag) for flag in previous_flags
-    }
-
-    if previous_risks & AgentRoutingService.HANDOFF_RISK_FLAGS:
-        decision = AgentRoutingService.decide(
-            query=query,
-            analysis=None,
-            previous_risk_flags=list(previous_risks),
-        )
-
-        updates.update(
-            _build_decision_update(decision)
-        )
-
-        return updates
-
-    # 检测当前输入中的风险
-    decision = AgentRoutingService.precheck(query)
-
-    if decision is None:
-        return updates
-
-    updates.update(
-        _build_decision_update(decision)
-    )
-
-    updates["risk_flags"] = sorted(
-        previous_flags | set(updates["risk_flags"])
-    )
-
-    return updates
-
-
 async def analyze_intent(state: AgentState) -> dict:
     """
     意图识别节点。
@@ -585,9 +526,6 @@ def decide_route(state: AgentState) -> dict:
     结合大模型分析结果、当前用户输入及历史风险，
     由服务端规则确定最终处理路径。
     """
-
-    query = state["query"]
-
     previous_risk_flags = [
         RiskFlag(flag)
         for flag in state.get("risk_flags", [])
@@ -621,7 +559,6 @@ def decide_route(state: AgentState) -> dict:
         )
 
     decision = AgentRoutingService.decide(
-        query=query,
         analysis=analysis,
         previous_risk_flags=previous_risk_flags,
     )

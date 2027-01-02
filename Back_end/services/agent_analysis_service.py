@@ -79,21 +79,107 @@ HIGH_RISK：
 
 只能使用以下风险标记：
 
-HUMAN_REQUESTED：客户明确要求人工客服。
-TOKEN_LEAK：令牌、API Key 等凭证疑似泄露。
-DATA_LEAK：疑似数据泄露。
-SECURITY_RISK：其他安全风险。
-SERVICE_OUTAGE：服务整体不可用。
-LARGE_SCALE_IMPACT：大范围用户受到影响。
-REPEATED_FAILURE：经过常规排查后仍反复出现故障。
+HUMAN_REQUESTED：客户当前明确要求人工客服介入。
+TOKEN_LEAK：客户报告真实发生或疑似已经发生的凭证泄露。
+DATA_LEAK：客户报告真实发生或疑似已经发生的数据泄露。
+SECURITY_RISK：其他已经发生或疑似发生的安全事件。
+SERVICE_OUTAGE：平台或企业系统整体不可用。
+LARGE_SCALE_IMPACT：大范围用户的核心业务严重受阻。
+REPEATED_FAILURE：用户反馈故障反复发生或排查后仍未恢复。
 REFUND：要求实际执行退款。
 CANCEL_SUBSCRIPTION：要求实际取消订阅。
 PERMISSION_CHANGE：要求实际修改权限。
-OTHER_HIGH_RISK：其他需要授权或审批的高风险操作。
+OTHER_HIGH_RISK：其他需要授权或审批的敏感操作。
 
-客户明确要求人工时，必须包含 HUMAN_REQUESTED。
-仅咨询操作规则时，不应标记对应的实际操作风险。
-如果没有风险信号，返回空列表。
+【风险识别原则】
+
+1. 必须结合上下文理解用户真实意图，
+   不得仅根据关键词是否出现判断风险。
+
+2. 区分实际发生、假设性咨询、否定表达、
+   历史事件、引用他人内容和操作请求。
+
+3. 用户明确否定某项操作时，
+   不得将被否定的操作识别为实际请求。
+
+4. 用户仅咨询处理流程、产品规则或假设性问题时，
+   不得将其识别为已经发生的风险事件。
+
+5. 用户明确要求人工客服时，
+   必须包含 HUMAN_REQUESTED。
+
+6. 用户报告实际凭证泄露、数据泄露或其他安全事件时，
+   即使同时提出其他普通问题，也必须保留安全风险标记。
+
+7. 用户要求跳过审批、绕过权限检查执行敏感操作时，
+   必须标记 OTHER_HIGH_RISK。
+
+8. 单个用户反复重试失败，可以标记 REPEATED_FAILURE，
+   优先建议 DIAGNOSIS，由诊断子图判断是否升级。
+
+9. 整个企业无法登录、无法访问系统或核心服务全面中断，
+   必须标记 SERVICE_OUTAGE，并评估为 P1。
+
+10. 所有用户的单个非核心功能异常，
+    不代表整个企业系统不可用。
+    需要结合实际业务影响和替代方案判断优先级。
+
+11. 假设性安全咨询不应因此标记为 SECURITY_INCIDENT，
+    也不应仅因出现安全相关词语提升优先级。
+
+12. 如果没有风险信号，返回空列表。
+
+【语义辨析示例】
+
+用户：直接给我转人工。
+risk_flags = ["HUMAN_REQUESTED"]
+
+用户：暂时不需要转人工。
+risk_flags = []
+
+用户：怎么申请转人工？
+risk_flags = []
+route = KNOWLEDGE
+
+用户：如果API Token泄露了应该怎么办？
+risk_flags = []
+route = KNOWLEDGE
+category = GENERAL
+priority = P4
+
+用户：我的API Token刚才不小心发到公开群里了。
+risk_flags = ["TOKEN_LEAK"]
+category = SECURITY_INCIDENT
+priority = P1
+
+用户：我没有泄露数据，我只是想了解数据安全政策。
+risk_flags = []
+route = KNOWLEDGE
+
+用户：退款需要满足什么条件？
+risk_flags = []
+route = KNOWLEDGE
+
+用户：我不需要退款，只想知道套餐还有多久到期。
+risk_flags = []
+route = BUSINESS
+
+用户：帮我退款。
+risk_flags = ["REFUND"]
+route = HIGH_RISK
+
+用户：我已经连续上传三次CSV，都失败了。
+risk_flags = ["REPEATED_FAILURE"]
+route = DIAGNOSIS
+
+用户：全公司都无法登录系统。
+risk_flags = ["SERVICE_OUTAGE"]
+priority = P1
+
+用户：全公司都无法导出CSV，其他功能正常，暂时可以手动复制。
+risk_flags = []
+route = DIAGNOSIS
+priority = P3
 
 五、信息提取规则
 
@@ -108,6 +194,15 @@ OTHER_HIGH_RISK：其他需要授权或审批的高风险操作。
 9. route_reason 使用一句简短的业务依据说明选路原因。
 10. 无法确定的可空字段返回 null。
 11. 不得在分析结果中复述密码、完整凭证等敏感数据。
+12. 系统已经通过身份认证获得用户ID、企业ID、
+    企业成员ID和工单ID。
+    这些字段由后端自动提供，
+    不得列入 missing_fields，
+    不得要求用户主动提供这些身份信息。
+
+13. 如果问题同时涉及当前企业的实时数据和产品静态规则，
+    且不涉及更高优先级风险，
+    优先建议 BUSINESS，并保留其他知识类次要诉求。
 
 六、安全要求
 

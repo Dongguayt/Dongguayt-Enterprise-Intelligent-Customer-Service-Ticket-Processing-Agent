@@ -13,7 +13,6 @@ from agents.nodes import (
     load_context,
     update_known_info,
     summarize_history,
-    precheck_risk,
     analyze_intent,
     decide_route,
     knowledge_node,
@@ -43,20 +42,18 @@ CHECKPOINT_DB_PATH = (
 # 条件路由函数
 # ============================================================
 
-
-def route_after_precheck(
+def route_after_load_context(
     state: AgentState,
-) -> Literal["continue", "handoff"]:
-    """
-    风险预检查后的条件路由。
-
-    明确需要人工交接时，跳过后续大模型调用。
-    """
+) -> Literal[
+    "update_known_info",
+    "handoff",
+]:
 
     if state.get("handoff_reason"):
+
         return "handoff"
 
-    return "continue"
+    return "update_known_info"
 
 
 def route_after_decision(
@@ -132,12 +129,6 @@ def build_agent_graph(
     # --------------------------------------------------------
     # 2. 注册意图识别与路由决策节点
     # --------------------------------------------------------
-
-    builder.add_node(
-        "precheck_risk",
-        precheck_risk,
-    )
-
     builder.add_node(
         "analyze_intent",
         analyze_intent,
@@ -186,27 +177,26 @@ def build_agent_graph(
         "load_context",
     )
 
-    builder.add_edge(
-        "load_context",
-        "update_known_info",
-    )
-
-    builder.add_edge(
-        "update_known_info",
-        "precheck_risk",
-    )
-
     # --------------------------------------------------------
-    # 5. 第一次条件路由：风险预检查
+    # 敏感凭证保护
     # --------------------------------------------------------
 
     builder.add_conditional_edges(
-        "precheck_risk",
-        route_after_precheck,
+        "load_context",
+        route_after_load_context,
         {
-            "continue": "summarize_history",
+            "update_known_info": "update_known_info",
             "handoff": "handoff",
         },
+    )
+
+    # --------------------------------------------------------
+    # 已知信息更新后进入上下文压缩
+    # --------------------------------------------------------
+
+    builder.add_edge(
+        "update_known_info",
+        "summarize_history",
     )
 
     # --------------------------------------------------------

@@ -20,6 +20,9 @@ from crud.agent_run import (
 
 from crud.ticket import get_ticket_by_id
 
+from services.sensitive_data_service import (
+    SensitiveDataService,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -504,7 +507,17 @@ async def execute_agent_run_service(
         thread_id = ticket.thread_id
         ticket_id = ticket.id
         message_id = message.id
-        query = message.body
+        # 检测原始消息中的敏感凭证
+        sensitive_data_detected = (
+            SensitiveDataService.contains_secret(
+                message.body
+            )
+        )
+
+        # 在进入 LangGraph 和 Checkpoint 前脱敏
+        query = SensitiveDataService.redact(
+            message.body
+        )
 
         # 8. 标记任务已被领取
         await update_agent_run_status(
@@ -553,6 +566,8 @@ async def execute_agent_run_service(
 
             # 当前用户输入
             "query": query,
+            # 是否检测到明显的敏感凭证
+            "sensitive_data_detected": sensitive_data_detected,
 
             # 初始化执行预算
             "remaining_clarifications": 2,

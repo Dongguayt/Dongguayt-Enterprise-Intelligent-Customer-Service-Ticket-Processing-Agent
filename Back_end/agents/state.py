@@ -115,6 +115,9 @@ class AgentState(TypedDict, total=False):
     # 当前风险标记所属的任务
     risk_run_id: int
 
+    # 是否检测到明显的敏感凭证
+    sensitive_data_detected: bool
+
     # ==================== 执行预算 ====================
 
     # 剩余追问次数
