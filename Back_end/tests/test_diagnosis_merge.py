@@ -85,16 +85,22 @@ class TestDiagnosisMerge(unittest.TestCase):
             result["invalidate_evidence"]
         )
 
-        self.assertFalse(
+        # 更正后存在错误码冲突
+        self.assertTrue(
             result["code_conflict"]
         )
 
-        # 保留历史错误码
+        # 只有HTTP状态码进入历史记录
         self.assertEqual(
             self.facts.error_code_history,
-            ["HTTP 429", "API-2003"],
+            ["HTTP 429"],
         )
 
+        # 保留原业务错误码
+        self.assertEqual(
+            self.facts.business_error_code,
+            "API-2003",
+        )
         # 更新当前HTTP状态码
         self.assertEqual(
             self.facts.http_status,
@@ -102,9 +108,6 @@ class TestDiagnosisMerge(unittest.TestCase):
         )
 
         # 清空失效的关联信息
-        self.assertIsNone(
-            self.facts.business_error_code
-        )
 
         self.assertIsNone(
             self.facts.retry_after_seconds

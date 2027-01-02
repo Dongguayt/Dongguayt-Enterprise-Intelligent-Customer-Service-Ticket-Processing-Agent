@@ -178,3 +178,30 @@ class AgentState(TypedDict, total=False):
 
     # 知识引用来源
     citations: list[dict]
+
+    # ========================================================
+    # DIAGNOSIS 故障诊断结果
+    # ========================================================
+
+    # 当前诊断结果
+    diagnosis_outcome: Literal[
+        "NEED_CLARIFICATION",
+        "WAITING_FEEDBACK",
+        "RESOLVED",
+        "HANDOFF",
+    ] | None
+
+    # 累计故障事实
+    diagnosis_facts: dict
+
+    # 诊断证据评估结果
+    diagnosis_assessment: dict
+
+    # 历史排查建议
+    diagnosis_history: list[dict]
+
+    # 累计知识检索次数
+    diagnosis_searches: int
+
+    # 剩余排查建议轮数
+    remaining_advice_rounds: int

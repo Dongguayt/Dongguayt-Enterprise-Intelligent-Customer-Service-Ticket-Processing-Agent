@@ -219,6 +219,38 @@ def _build_run_analysis(result: dict) -> dict:
             "remaining_llm_rounds"
         ),
 
+        # ====================================================
+        # DIAGNOSIS 故障诊断
+        # ====================================================
+
+        "diagnosis_outcome": result.get(
+            "diagnosis_outcome"
+        ),
+
+        "diagnosis_facts": result.get(
+            "diagnosis_facts",
+            {},
+        ),
+
+        "diagnosis_assessment": result.get(
+            "diagnosis_assessment",
+            {},
+        ),
+
+        "diagnosis_history": result.get(
+            "diagnosis_history",
+            [],
+        ),
+
+        "diagnosis_searches": result.get(
+            "diagnosis_searches",
+            0,
+        ),
+
+        "remaining_advice_rounds": result.get(
+            "remaining_advice_rounds"
+        ),
+
         # 当前阶段作为内部 AI 建议保存
         "answer": result.get(
             "answer"
@@ -390,21 +422,73 @@ def _resolve_run_status(result: dict) -> str:
         "diagnosis": "DIAGNOSIS",
     }
 
-    if selected_branch in expected_routes:
+    # ========================================================
+    # 5. DIAGNOSIS 故障诊断分支
+    # ========================================================
 
-        if route != expected_routes[selected_branch]:
+    if selected_branch == "diagnosis":
+
+        outcome = result.get(
+            "diagnosis_outcome"
+        )
+
+        reason = result.get(
+            "handoff_reason"
+        )
+
+        # 5.1 校验路由
+        if route != "DIAGNOSIS":
 
             raise RuntimeError(
-                "业务分支与路由结果不一致"
+                "诊断路由不一致"
             )
 
-        if need_human:
+        # 5.2 需要人工接管
+        if (
+            outcome == "HANDOFF"
+            and need_human
+            and reason
+        ):
+
+            return "HANDED_OFF"
+
+        # 5.3 校验普通诊断结果
+        if (
+            need_human
+            or reason
+            or not result.get("answer")
+        ):
 
             raise RuntimeError(
-                "普通业务分支存在未处理的人工交接要求"
+                "诊断结果不完整或状态矛盾"
             )
 
-        return "COMPLETED"
+        # 5.4 用户确认故障解决
+        if outcome == "RESOLVED":
+
+            return "COMPLETED"
+
+        # 5.5 需要用户补充信息
+        if (
+            outcome == "NEED_CLARIFICATION"
+            and result.get(
+                "clarification_question"
+            )
+        ):
+
+            return "COMPLETED"
+
+        # 5.6 已生成排查建议
+        if (
+            outcome == "WAITING_FEEDBACK"
+            and result.get("citations")
+        ):
+
+            return "COMPLETED"
+
+        raise RuntimeError(
+            "未知诊断结果或缺少必要字段"
+        )
 
     raise RuntimeError(
         f"无法识别的业务分支：{selected_branch}"
@@ -608,6 +692,19 @@ async def execute_agent_run_service(
             "business_outcome": None,
             "subscription_result": None,
             "tool_history": [],
+
+            # 重置本轮诊断输出
+            "diagnosis_outcome": None,
+
+            "diagnosis_facts": {},
+
+            "diagnosis_assessment": {},
+
+            "diagnosis_history": [],
+
+            "diagnosis_searches": 0,
+
+            "remaining_advice_rounds": 3,
         }
 
         # 11. 创建工作流并执行
@@ -691,15 +788,20 @@ async def execute_agent_run_service(
         # 20. 保存知识问答引用
         # 保存知识问答及业务查询产生的引用证据
         agent_run.evidence = (
+
             {
                 "citations": result.get(
-                    "citations", []
+                    "citations",
+                    [],
                 ),
             }
+
             if result.get("selected_branch") in (
                 "knowledge",
                 "business",
+                "diagnosis",
             )
+
             else None
         )
 

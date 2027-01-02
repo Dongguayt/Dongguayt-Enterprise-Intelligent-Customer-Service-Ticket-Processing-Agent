@@ -63,16 +63,24 @@ def merge_facts(
                 f"HTTP {old.http_status}"
             )
 
-        # 保留历史业务错误码
-        if old.business_error_code:
+        # 用户只更正HTTP状态码时，保留业务错误码
+        keep_business = (
+                new.http_status is not None
+                and code is None
+        )
 
+        # 记录已经失效的业务错误码
+        if old.business_error_code and not keep_business:
             f.error_code_history.append(
                 old.business_error_code
             )
 
-        # 清空旧错误码
+        # 清空旧HTTP状态码
         f.http_status = None
-        f.business_error_code = None
+
+        # 按需清空业务错误码
+        if not keep_business:
+            f.business_error_code = None
 
         # 清空旧错误码关联信息
         f.retry_after_seconds = None
@@ -200,27 +208,49 @@ def merge_facts(
         )
     )
 
-    # ========================================================
-    # Step 9：返回合并结果及控制信号
-    # ========================================================
+    # ============================================================
+    # Step 9：判断知识证据是否失效
+    # ============================================================
+
+    invalidate_evidence = any(
+        (
+            # 用户明确更正错误码
+            changed,
+
+            # HTTP状态码发生变化
+            f.http_status != old.http_status,
+
+            # 业务错误码发生变化
+            f.business_error_code != old.business_error_code,
+
+            # 故障现象发生变化
+            f.symptom != old.symptom,
+
+            # 影响范围发生变化
+            f.impact_scope != old.impact_scope,
+
+            # 当前错误码存在冲突
+            conflict,
+        )
+    )
+
+    # ============================================================
+    # Step 10：返回合并结果及控制信号
+    # ============================================================
 
     return {
 
-        # 合并后的故障事实
+        # 累计故障事实
         "facts": f.model_dump(
             mode="json",
         ),
 
-        # 当前事实发生变化，需要重新评估证据
-        "invalidate_evidence": (
-            changed
-            or f != old
-            or conflict
-        ),
+        # 知识证据是否失效
+        "invalidate_evidence": invalidate_evidence,
 
         # 错误码是否存在冲突
         "code_conflict": conflict,
 
-        # 是否主动要求人工
+        # 用户是否主动要求人工
         "request_human": new.request_human,
     }
